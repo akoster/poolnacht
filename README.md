@@ -18,7 +18,7 @@ Met **Voorbeeldspel** spelen beide kanten automatisch tegen elkaar. Zwarte en wi
 
 - Spelers doen om de beurt één zet.
 - Reizigers bewegen één stap langs een lijn naar een leeg kruispunt. Ze mogen ook over een aangrenzende ijsbeer naar een leeg kruispunt erachter springen; de overgesprongen ijsbeer wordt geslagen en verwijderd.
-- IJsberen bewegen één stap zijwaarts of omlaag. Ze mogen niet omhoog.
+- IJsberen bewegen één stap zijwaarts of diagonaal/verticaal omlaag. Ze mogen niet omhoog.
 - Een ijsbeer vangt een reiziger als de zojuist verplaatste ijsbeer die reiziger samen met een andere ijsbeer horizontaal, verticaal of diagonaal flankeert.
 - **Zwart wint** zodra een reiziger rij 5 bereikt of de ijsberen geen geldige zet meer hebben.
 - **Wit wint** als beide reizigers gevangen zijn of geen van beide nog een geldige zet kan doen.

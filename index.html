@@ -406,7 +406,9 @@
         [-1, -1], [0, -1], [1, -1], [-1, 0],
         [1, 0], [-1, 1], [0, 1], [1, 1]
       ];
-      const BEAR_DIRECTIONS = [[-1, 0], [1, 0], [0, 1]];
+      const BEAR_DIRECTIONS = [
+        [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]
+      ];
       const AXES = [[1, 0], [0, 1], [1, 1], [-1, 1]];
       const SEARCH_TIME_LIMIT_MS = 2000;
       const CAPTURED_TRAVELER_BONUS = 50000;
@@ -725,13 +727,13 @@
         }
 
         let score = (2 - travelerCount) * CAPTURED_TRAVELER_BONUS;
-        score -= travelerMoves.length * 50;
-        score += bearMoves.length * 30;
+        score -= travelerMoves.length * 500;
+        score += bearMoves.length * 300;
         for (const bear of bears) {
           const bearRow = Math.floor(bear / SIZE);
           for (const traveler of travelers) {
             const travelerRow = Math.floor(traveler / SIZE);
-            if (bearRow > travelerRow) score -= (bearRow - travelerRow) * 20;
+            if (bearRow > travelerRow) score -= (bearRow - travelerRow) * 200;
           }
         }
         return score;
