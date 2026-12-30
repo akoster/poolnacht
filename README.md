@@ -6,7 +6,7 @@ Poolnacht is een strategiespel voor twee kanten op een bord van 5 bij 5 kruispun
 
 Open `index.html` in een moderne webbrowser. Je speelt met zwart tegen de AI met wit. Klik op een zwart stuk en daarna op een groen gemarkeerd kruispunt. Gebruik **Nieuw spel** om opnieuw te beginnen.
 
-Met **Voorbeeldspel** spelen beide kanten automatisch tegen elkaar. De AI denkt per zet willekeurig 0,5 tot 1,5 seconde na. Zwarte en witte stukken schuiven tijdens het voorbeeldspel naar hun nieuwe positie.
+Met **Voorbeeldspel** spelen beide kanten automatisch tegen elkaar. Zwarte en witte stukken schuiven tijdens het voorbeeldspel naar hun nieuwe positie.
 
 ## Beginopstelling
 
@@ -23,4 +23,4 @@ Met **Voorbeeldspel** spelen beide kanten automatisch tegen elkaar. De AI denkt 
 - **Zwart wint** zodra een reiziger rij 5 bereikt of de ijsberen geen geldige zet meer hebben.
 - **Wit wint** als beide reizigers gevangen zijn of geen van beide nog een geldige zet kan doen.
 
-De AI gebruikt een zoekdiepte van zes zetten. De voorbeeldspelmodus gebruikt dezelfde AI voor beide kanten.
+De AI verdiept de zoekboom stapsgewijs en zoekt per zet maximaal 1,5 seconde; er is geen extra kunstmatige wachttijd. In de voorbeeldspelmodus gebruiken beide kanten dezelfde AI.

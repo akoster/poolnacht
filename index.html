@@ -408,7 +408,8 @@
       ];
       const BEAR_DIRECTIONS = [[-1, 0], [1, 0], [0, 1]];
       const AXES = [[1, 0], [0, 1], [1, 1], [-1, 1]];
-      const SEARCH_DEPTH = 6;
+      const SEARCH_TIME_LIMIT_MS = 2000;
+      const CAPTURED_TRAVELER_BONUS = 50000;
       const TRAVELER = 1;
       const BEAR = 2;
       const pointsElement = document.getElementById("points");
@@ -427,6 +428,7 @@
       let winner;
       let endMessage;
       let aiThinking;
+      let searchAborted = false;
       let exampleGame = false;
       let gameId = 0;
       let pendingMoveAnimation = null;
@@ -673,8 +675,6 @@
         }
         if (side !== BEAR) return next;
 
-        const x = move.to % SIZE;
-        const y = Math.floor(move.to / SIZE);
         for (let position = 0; position < next.length; position++) {
           if (next[position] !== TRAVELER) continue;
           const tx = position % SIZE;
@@ -710,51 +710,52 @@
       }
 
       function evaluateSearchState(state) {
-        let score = 0;
+        let travelerCount = 0;
         const travelerMoves = searchMoves(state, TRAVELER);
         const bearMoves = searchMoves(state, BEAR);
-        score += (12 - Math.min(12, travelerMoves.length)) * 20;
-        score += Math.min(20, bearMoves.length) * 3;
-
+        const travelers = [];
+        const bears = [];
         for (let position = 0; position < state.length; position++) {
-          if (state[position] !== TRAVELER) continue;
-          const x = position % SIZE;
-          const y = Math.floor(position / SIZE);
-          score -= (SIZE - 1 - y) * 65;
-          for (const move of travelerMoves) {
-            if (move.from === position && Math.floor(move.to / SIZE) === 0) {
-              score -= 450;
-            }
+          if (state[position] === TRAVELER) {
+            travelerCount++;
+            travelers.push(position);
+          } else if (state[position] === BEAR) {
+            bears.push(position);
           }
-          for (const [dx, dy] of DIRECTIONS) {
-            const nx = x + dx;
-            const ny = y + dy;
-            if (inside(nx, ny) && state[ny * SIZE + nx] === BEAR) score += 7;
-          }
-          for (const [dx, dy] of AXES) {
-            const ax = x - dx;
-            const ay = y - dy;
-            const bx = x + dx;
-            const by = y + dy;
-            if (!inside(ax, ay) || !inside(bx, by)) continue;
-            const first = state[ay * SIZE + ax];
-            const second = state[by * SIZE + bx];
-            if ((first === BEAR && second === 0) || (first === 0 && second === BEAR)) score += 15;
+        }
+
+        let score = (2 - travelerCount) * CAPTURED_TRAVELER_BONUS;
+        score -= travelerMoves.length * 50;
+        score += bearMoves.length * 30;
+        for (const bear of bears) {
+          const bearRow = Math.floor(bear / SIZE);
+          for (const traveler of travelers) {
+            const travelerRow = Math.floor(traveler / SIZE);
+            if (bearRow > travelerRow) score -= (bearRow - travelerRow) * 20;
           }
         }
         return score;
       }
 
-      function searchPosition(state, side, depth, alpha, beta, ply) {
+      function searchPosition(state, side, depth, alpha, beta, deadline) {
+        if (searchAborted) return 0;
+        if (Date.now() >= deadline) {
+          searchAborted = true;
+          return 0;
+        }
         const gameWinner = searchWinner(state);
-        if (gameWinner) return gameWinner === "bear" ? 100000 - ply : -100000 + ply;
+        if (gameWinner) return gameWinner === "bear" ? 100000 : -100000;
         if (!depth) return evaluateSearchState(state);
 
         const moves = searchMoves(state, side);
         if (side === BEAR) {
           let best = -Infinity;
           for (const move of moves) {
-            const score = searchPosition(applySearchMove(state, side, move), TRAVELER, depth - 1, alpha, beta, ply + 1);
+            if (searchAborted) break;
+            const score = searchPosition(
+              applySearchMove(state, side, move), TRAVELER, depth - 1, alpha, beta, deadline
+            );
+            if (searchAborted) break;
             best = Math.max(best, score);
             alpha = Math.max(alpha, best);
             if (alpha >= beta) break;
@@ -764,7 +765,11 @@
 
         let best = Infinity;
         for (const move of moves) {
-          const score = searchPosition(applySearchMove(state, side, move), BEAR, depth - 1, alpha, beta, ply + 1);
+          if (searchAborted) break;
+          const score = searchPosition(
+            applySearchMove(state, side, move), BEAR, depth - 1, alpha, beta, deadline
+          );
+          if (searchAborted) break;
           best = Math.min(best, score);
           beta = Math.min(beta, best);
           if (alpha >= beta) break;
@@ -772,33 +777,50 @@
         return best;
       }
 
-      function chooseBearMove(state) {
-        let bestMove = null;
-        let bestScore = -Infinity;
-        let alpha = -Infinity;
-        const beta = Infinity;
-        for (const move of searchMoves(state, BEAR)) {
-          const score = searchPosition(applySearchMove(state, BEAR, move), TRAVELER, SEARCH_DEPTH - 1, alpha, beta, 1);
-          if (score > bestScore) {
-            bestScore = score;
-            bestMove = move;
+      function chooseBestMove(state, side) {
+        const deadline = Date.now() + SEARCH_TIME_LIMIT_MS;
+        const moves = searchMoves(state, side);
+        let bestMove = moves[0] || null;
+        for (let depth = 1; bestMove && Date.now() < deadline; depth++) {
+          searchAborted = false;
+          let iterationBestMove = null;
+          let iterationBestScore = side === BEAR ? -Infinity : Infinity;
+          let alpha = -Infinity;
+          let beta = Infinity;
+          for (const move of moves) {
+            if (Date.now() >= deadline) {
+              searchAborted = true;
+              break;
+            }
+            const score = searchPosition(
+              applySearchMove(state, side, move),
+              side === BEAR ? TRAVELER : BEAR,
+              depth - 1,
+              alpha,
+              beta,
+              deadline
+            );
+            if (searchAborted) break;
+            if ((side === BEAR && score > iterationBestScore) ||
+                (side === TRAVELER && score < iterationBestScore)) {
+              iterationBestScore = score;
+              iterationBestMove = move;
+            }
+            if (side === BEAR) alpha = Math.max(alpha, iterationBestScore);
+            else beta = Math.min(beta, iterationBestScore);
           }
-          alpha = Math.max(alpha, bestScore);
+          if (searchAborted || !iterationBestMove) break;
+          bestMove = iterationBestMove;
         }
         return bestMove;
       }
 
+      function chooseBearMove(state) {
+        return chooseBestMove(state, BEAR);
+      }
+
       function chooseTravelerMove(state) {
-        let bestMove = null;
-        let bestScore = Infinity;
-        for (const move of searchMoves(state, TRAVELER)) {
-          const score = searchPosition(applySearchMove(state, TRAVELER, move), BEAR, SEARCH_DEPTH - 1, -Infinity, Infinity, 1);
-          if (score < bestScore) {
-            bestScore = score;
-            bestMove = move;
-          }
-        }
-        return bestMove;
+        return chooseBestMove(state, TRAVELER);
       }
 
       function scheduleAutomatedMove() {
@@ -825,7 +847,7 @@
           aiThinking = false;
           makeMove(move.to % SIZE, Math.floor(move.to / SIZE));
         };
-        pendingAiMoveTimer = setTimeout(executeMove, 500 + Math.floor(Math.random() * 1001));
+        pendingAiMoveTimer = setTimeout(executeMove, 0);
       }
 
       function startExampleGame() {
