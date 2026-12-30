@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2c">
+  <title>Poolnacht — het poolspel</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #101b2c;
+      color: #eef4fa;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --muted: #9eafc2;
+      --ice: #bde8ed;
+      --gold: #f2c879;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(87, 136, 163, .19), transparent 42rem),
+        #101b2c;
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      padding: 38px 28px 48px;
+    }
+
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border: 1px solid rgba(189, 232, 237, .3);
+      border-radius: 15px;
+      background: rgba(189, 232, 237, .08);
+      font-size: 24px;
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      color: var(--ice);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(29px, 5vw, 43px);
+      font-weight: 500;
+      letter-spacing: -.035em;
+    }
+
+    .masthead-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .restart, .example-game {
+      padding: 10px 15px;
+      border: 1px solid rgba(219, 232, 243, .19);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .035);
+      color: #dce7f1;
+      cursor: pointer;
+      transition: background .2s, border-color .2s;
+    }
+
+    .restart:hover, .example-game:hover { border-color: rgba(189, 232, 237, .5); background: rgba(189, 232, 237, .08); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      align-items: start;
+      gap: 27px;
+    }
+
+    .game-panel, .side-panel {
+      border: 1px solid rgba(220, 235, 248, .11);
+      border-radius: 20px;
+      background: rgba(22, 35, 53, .88);
+      box-shadow: 0 22px 65px rgba(0, 0, 0, .18);
+    }
+
+    .game-panel { padding: 22px; }
+
+    .turn-banner {
+      display: flex;
+      min-height: 62px;
+      align-items: center;
+      gap: 13px;
+      padding: 11px 15px;
+      border: 1px solid rgba(189, 232, 237, .14);
+      border-radius: 13px;
+      background: rgba(189, 232, 237, .055);
+    }
+
+    .turn-banner.finished {
+      border-color: rgba(242, 200, 121, .5);
+      background: linear-gradient(110deg, rgba(242, 200, 121, .13), rgba(189, 232, 237, .055));
+    }
+
+    .turn-icon {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 11px;
+      background: rgba(189, 232, 237, .12);
+      font-size: 19px;
+    }
+
+    .turn-banner.finished .turn-icon {
+      background: rgba(242, 200, 121, .18);
+      color: var(--gold);
+    }
+
+    .turn-copy { min-width: 0; }
+    .turn-title { margin: 0; font-size: 14px; font-weight: 700; }
+    .turn-hint { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+
+    .board-wrap {
+      width: min(100%, 550px);
+      margin: 22px auto 18px;
+    }
+
+    .board {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: 1px solid rgba(189, 232, 237, .19);
+      border-radius: 14px;
+      background:
+        radial-gradient(ellipse at 50% 40%, rgba(114, 173, 194, .13), transparent 65%),
+        linear-gradient(145deg, #1d3448, #17283b 72%);
+      box-shadow: inset 0 0 55px rgba(4, 12, 21, .3);
+    }
+
+    .board::before {
+      position: absolute;
+      inset: 9.4%;
+      border: 1px solid rgba(189, 232, 237, .08);
+      content: "";
+      pointer-events: none;
+    }
+
+    .lines, .points {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .lines { pointer-events: none; }
+
+    .lines line {
+      stroke: rgba(189, 232, 237, .36);
+      stroke-width: 1.7;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .points {
+      inset: 0;
+      display: grid;
+      grid-template: repeat(5, 1fr) / repeat(5, 1fr);
+      width: 100%;
+      height: 100%;
+    }
+
+    .point {
+      position: relative;
+      display: grid;
+      min-width: 0;
+      min-height: 0;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: #e5f1f5;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .point:focus-visible { outline: 2px solid var(--gold); outline-offset: -5px; }
+
+    .point::before {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border: 1px solid rgba(216, 241, 245, .5);
+      border-radius: 50%;
+      background: #527185;
+      content: "";
+      transition: transform .16s, background .16s;
+    }
+
+    .point:hover::before { transform: scale(1.45); background: var(--ice); }
+    .point.selected::before { width: 17px; height: 17px; border: 2px solid var(--gold); background: transparent; }
+    .point.target::before { width: 15px; height: 15px; border: 2px solid #a9e3cb; background: rgba(110, 211, 166, .2); }
+
+    .piece {
+      z-index: 1;
+      display: grid;
+      width: clamp(30px, 7vw, 43px);
+      height: clamp(30px, 7vw, 43px);
+      place-items: center;
+      border-radius: 50%;
+      box-shadow: 0 4px 11px rgba(0, 0, 0, .35), inset 0 1px 2px rgba(255, 255, 255, .3);
+      font-size: clamp(15px, 3.2vw, 20px);
+      line-height: 1;
+      pointer-events: none;
+      animation: appear .2s ease-out;
+    }
+
+    .piece.traveler {
+      width: clamp(40px, 9.5vw, 58px);
+      height: clamp(40px, 9.5vw, 58px);
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      color: #080d13;
+      font-size: clamp(40px, 8vw, 52px);
+      font-weight: 700;
+      filter: drop-shadow(0 0 2px #eef5f8) drop-shadow(0 1px 2px rgba(0, 0, 0, .45));
+    }
+
+    .piece.bear {
+      width: clamp(38px, 7.4vw, 48px);
+      height: clamp(38px, 7.4vw, 48px);
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35));
+    }
+
+    .bear-icon {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .traveler-icon {
+      width: 72%;
+      height: 72%;
+      fill: currentColor;
+      stroke: #eef5f8;
+      stroke-linejoin: round;
+      stroke-width: 1.1px;
+    }
+
+    @keyframes appear { from { transform: scale(.7); opacity: .5; } to { transform: scale(1); opacity: 1; } }
+
+    .side-panel { padding: 20px; }
+
+    .side-panel h2 {
+      margin: 0 0 15px;
+      color: #e8f0f7;
+      font-size: 13px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .side-panel p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .side-panel p + p { margin-top: 12px; }
+    .rule { margin-top: 20px; padding-top: 17px; border-top: 1px solid rgba(220, 235, 248, .1); }
+    .rule strong { color: #e8f0f7; font-weight: 650; }
+
+    .legend {
+      display: grid;
+      gap: 10px;
+      margin-top: 21px;
+      padding-top: 17px;
+      border-top: 1px solid rgba(220, 235, 248, .1);
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
+    .legend-dot { display: grid; width: 21px; height: 21px; place-items: center; border-radius: 50%; font-size: 11px; }
+    .legend-dot.black { border: 0; background: transparent; color: #080d13; font-size: 19px; filter: drop-shadow(0 0 2px #eef5f8); }
+    .legend-dot.white { border: 0; font-size: 18px; }
+    .keyboard-note { margin-top: 16px !important; color: #8297aa !important; font-size: 11px !important; }
+
+    @media (max-width: 760px) {
+      .page { padding: 24px 16px 34px; }
+      .masthead { margin-bottom: 20px; }
+      .layout { grid-template-columns: 1fr; gap: 14px; }
+      .game-panel { padding: 15px; }
+      .side-panel { padding: 18px; }
+      .side-panel h2 { margin-bottom: 10px; }
+      .side-panel p + p { margin-top: 8px; }
+      .rule, .legend { margin-top: 13px; padding-top: 12px; }
+      .legend { grid-template-columns: 1fr 1fr; }
+      .keyboard-note { display: none; }
+    }
+
+    @media (max-width: 420px) {
+      .page { padding: 19px 12px 28px; }
+      .masthead { flex-wrap: wrap; }
+      .brand-mark { width: 40px; height: 40px; }
+      .masthead-actions { gap: 6px; }
+      .restart, .example-game { padding: 9px 10px; font-size: 11px; }
+      .game-panel { padding: 11px; }
+      .turn-banner { padding: 9px 11px; }
+      .turn-hint { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">❄</div>
+        <div>
+          <p class="eyebrow">Een spel van tactiek</p>
+          <h1>Poolnacht</h1>
+        </div>
+      </div>
+      <div class="masthead-actions">
+        <button class="example-game" id="example-game" type="button">▶ Voorbeeldspel</button>
+        <button class="restart" id="restart" type="button">↻ &nbsp;Nieuw spel</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="game-panel" aria-label="Speelbord">
+        <div class="turn-banner" id="turn-banner" aria-live="polite">
+          <div class="turn-icon" id="turn-icon" aria-hidden="true">♟</div>
+          <div class="turn-copy">
+            <p class="turn-title" id="turn-title">Zwart is aan zet</p>
+            <p class="turn-hint" id="turn-hint">Kies een reiziger om te verplaatsen.</p>
+          </div>
+        </div>
+
+        <div class="board-wrap">
+          <div class="board" id="board" role="group" aria-label="Poolnacht speelbord, vijf bij vijf kruispunten">
+            <svg class="lines" viewBox="0 0 500 500" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="points" id="points"></div>
+          </div>
+        </div>
+
+      </section>
+
+      <aside class="side-panel">
+        <h2>Hoe speel je?</h2>
+        <p>Jij speelt altijd met <strong>zwart</strong>; de computer bestuurt de acht witte ijsberen, die starten op A5 t/m E5 en B4 t/m D4. Klik op een reiziger en daarna op een gemarkeerd kruispunt.</p>
+        <p class="rule"><strong>Lopen</strong> — Reizigers bewegen één stap in elke richting. IJsberen bewegen één stap zijwaarts of naar beneden. Reizigers mogen over een aangrenzende ijsbeer springen naar een leeg punt erachter; de overgesprongen ijsbeer wordt geslagen en verwijderd.</p>
+        <p class="rule"><strong>Insluiten</strong> — Flankeer een reiziger horizontaal, verticaal of diagonaal met twee ijsberen. Die reiziger wordt gevangen en van het bord gehaald.</p>
+        <p class="rule"><strong>Win</strong> — Zwart wint zodra één van de zwarte stukken de overkant (rij 5) bereikt of de ijsberen niet kunnen zetten. Wit wint als beide reizigers gevangen zijn of geen van beiden nog kan bewegen.</p>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-dot black" aria-hidden="true">♞</span>Paard en ridder · zwart</div>
+          <div class="legend-item"><span class="legend-dot white" aria-hidden="true">🐻‍❄️</span>IJsbeer · wit</div>
+        </div>
+        <p class="keyboard-note">Alle kruispunten zijn ook met Tab en Enter te bedienen.</p>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const SIZE = 5;
+      const LETTERS = "ABCDE";
+      const DIRECTIONS = [
+        [-1, -1], [0, -1], [1, -1], [-1, 0],
+        [1, 0], [-1, 1], [0, 1], [1, 1]
+      ];
+      const BEAR_DIRECTIONS = [[-1, 0], [1, 0], [0, 1]];
+      const AXES = [[1, 0], [0, 1], [1, 1], [-1, 1]];
+      const SEARCH_DEPTH = 4;
+      const TRAVELER = 1;
+      const BEAR = 2;
+      const pointsElement = document.getElementById("points");
+      const linesElement = document.querySelector(".lines");
+      const turnBanner = document.getElementById("turn-banner");
+      const turnIcon = document.getElementById("turn-icon");
+      const turnTitle = document.getElementById("turn-title");
+      const turnHint = document.getElementById("turn-hint");
+      const exampleGameButton = document.getElementById("example-game");
+
+      let pieces;
+      let turn;
+      let selected;
+      let legalMoves;
+      let gameOver;
+      let winner;
+      let endMessage;
+      let aiThinking;
+      let exampleGame = false;
+      let gameId = 0;
+      let pendingMoveAnimation = null;
+      let statusUpdateId = 0;
+      let exampleButtonUpdateId = 0;
+      let pendingAiMoveTimer = null;
+
+      function setExampleButtonLabel(label) {
+        const updateId = ++exampleButtonUpdateId;
+        let updated = false;
+        const applyLabel = () => {
+          if (updated || updateId !== exampleButtonUpdateId) return;
+          updated = true;
+          exampleGameButton.textContent = label;
+        };
+        if (typeof requestAnimationFrame === "function") requestAnimationFrame(applyLabel);
+        setTimeout(applyLabel, 50);
+      }
+
+      function key(x, y) {
+        return `${x},${y}`;
+      }
+
+      function inside(x, y) {
+        return x >= 0 && x < SIZE && y >= 0 && y < SIZE;
+      }
+
+      function isPlayable(x, y) {
+        return inside(x, y);
+      }
+
+      function coordinate(x, y) {
+        return `${LETTERS[x]}${SIZE - y}`;
+      }
+
+      function createPolarBearIcon(id) {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 48 48");
+        svg.classList.add("bear-icon");
+
+        const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+        const furId = `bear-fur-${id}`;
+        const muzzleId = `bear-muzzle-${id}`;
+        const noseId = `bear-nose-${id}`;
+        const gradients = [
+          [furId, [["0%", "#ffffff"], ["68%", "#edf2f4"], ["100%", "#c6d1d6"]]],
+          [muzzleId, [["0%", "#fbfcfc"], ["100%", "#dce4e7"]]],
+          [noseId, [["0%", "#343b40"], ["100%", "#090d10"]]]
+        ];
+        for (const [gradientId, stops] of gradients) {
+          const gradient = document.createElementNS("http://www.w3.org/2000/svg", "radialGradient");
+          gradient.setAttribute("id", gradientId);
+          gradient.setAttribute("cx", "40%");
+          gradient.setAttribute("cy", "28%");
+          gradient.setAttribute("r", "76%");
+          for (const [offset, color] of stops) {
+            const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+            stop.setAttribute("offset", offset);
+            stop.setAttribute("stop-color", color);
+            gradient.append(stop);
+          }
+          defs.append(gradient);
+        }
+        svg.append(defs);
+
+        const shape = (tag, attributes) => {
+          const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+          for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+          return element;
+        };
+        svg.append(
+          shape("circle", { cx: "13", cy: "13", r: "6.2", fill: `url(#${furId})`, stroke: "#bdc9ce", "stroke-width": ".7" }),
+          shape("circle", { cx: "35", cy: "13", r: "6.2", fill: `url(#${furId})`, stroke: "#bdc9ce", "stroke-width": ".7" }),
+          shape("circle", { cx: "13", cy: "13", r: "2.7", fill: "#d3dce0" }),
+          shape("circle", { cx: "35", cy: "13", r: "2.7", fill: "#d3dce0" }),
+          shape("path", {
+            d: "M8 25c0-10 7-18 16-18s16 8 16 18v4c0 9-7 15-16 15S8 38 8 29z",
+            fill: `url(#${furId})`,
+            stroke: "#b9c5ca",
+            "stroke-width": ".8"
+          }),
+          shape("ellipse", { cx: "18", cy: "22.5", rx: "1.5", ry: "1.9", fill: "#182026" }),
+          shape("ellipse", { cx: "30", cy: "22.5", rx: "1.5", ry: "1.9", fill: "#182026" }),
+          shape("circle", { cx: "18.5", cy: "21.9", r: ".45", fill: "#ffffff" }),
+          shape("circle", { cx: "30.5", cy: "21.9", r: ".45", fill: "#ffffff" }),
+          shape("ellipse", { cx: "24", cy: "31", rx: "9", ry: "6.5", fill: `url(#${muzzleId})` }),
+          shape("path", {
+            d: "M20 27.5c0-1.6 1.8-3.1 4-3.1s4 1.5 4 3.1c0 1.8-1.8 2.8-4 2.8s-4-1-4-2.8z",
+            fill: `url(#${noseId})`
+          }),
+          shape("path", {
+            d: "M24 30v3m0 0c-1.2 2-3.4 2.3-5 0m5 0c1.2 2 3.4 2.3 5 0",
+            fill: "none",
+            stroke: "#59646a",
+            "stroke-width": ".8",
+            "stroke-linecap": "round"
+          }),
+          shape("path", {
+            d: "m9 29 3 1m-2 3 3 .3m23-4-3 1m2 3-3 .3",
+            fill: "none",
+            stroke: "#c5d0d5",
+            "stroke-width": ".65",
+            "stroke-linecap": "round"
+          })
+        );
+        return svg;
+      }
+
+      function sideOf(piece) {
+        return piece === "bear" ? "bear" : piece && piece.side === "traveler" ? "traveler" : null;
+      }
+
+      function isTraveler(piece) {
+        return sideOf(piece) === "traveler";
+      }
+
+      function drawLines() {
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [-1, 1]]) {
+              const nx = x + dx;
+              const ny = y + dy;
+              if (!inside(nx, ny)) continue;
+              const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+              line.setAttribute("x1", String(50 + x * 100));
+              line.setAttribute("y1", String(50 + y * 100));
+              line.setAttribute("x2", String(50 + nx * 100));
+              line.setAttribute("y2", String(50 + ny * 100));
+              linesElement.append(line);
+            }
+          }
+        }
+      }
+
+      function initPoints() {
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const point = document.createElement("button");
+            point.type = "button";
+            point.className = "point";
+            point.dataset.x = String(x);
+            point.dataset.y = String(y);
+            point.setAttribute("aria-label", coordinate(x, y));
+            point.addEventListener("click", onPointClick);
+            pointsElement.append(point);
+          }
+        }
+      }
+
+      function reset() {
+        if (pendingAiMoveTimer !== null) clearTimeout(pendingAiMoveTimer);
+        pendingAiMoveTimer = null;
+        pieces = new Map([
+          [key(1, 4), { side: "traveler", icon: "horse" }],
+          [key(3, 4), { side: "traveler", icon: "knight" }],
+          [key(0, 0), "bear"], [key(1, 0), "bear"], [key(2, 0), "bear"],
+          [key(3, 0), "bear"], [key(4, 0), "bear"],
+          [key(1, 1), "bear"], [key(2, 1), "bear"], [key(3, 1), "bear"]
+        ]);
+        turn = "traveler";
+        selected = null;
+        legalMoves = [];
+        gameOver = false;
+        winner = null;
+        endMessage = "";
+        aiThinking = false;
+        exampleGame = false;
+        setExampleButtonLabel("▶ Voorbeeldspel");
+        gameId++;
+        render();
+      }
+
+      function movesFrom(x, y, side) {
+        const moves = [];
+        const directions = side === "bear" ? BEAR_DIRECTIONS : DIRECTIONS;
+        for (const [dx, dy] of directions) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (!isPlayable(nx, ny)) continue;
+          const occupant = pieces.get(key(nx, ny));
+          if (!occupant) {
+            moves.push({ x: nx, y: ny, jump: false });
+          } else if (side === "traveler" && occupant === "bear") {
+            const jx = nx + dx;
+            const jy = ny + dy;
+            if (isPlayable(jx, jy) && !pieces.has(key(jx, jy))) {
+              moves.push({ x: jx, y: jy, jump: true });
+            }
+          }
+        }
+        return moves;
+      }
+
+      function hasMoves(side) {
+        for (const [position, piece] of pieces) {
+          if (sideOf(piece) !== side) continue;
+          const [x, y] = position.split(",").map(Number);
+          if (movesFrom(x, y, side).length) return true;
+        }
+        return false;
+      }
+
+      function createSearchState() {
+        const state = Array(SIZE * SIZE).fill(0);
+        for (const [position, piece] of pieces) {
+          const [x, y] = position.split(",").map(Number);
+          state[y * SIZE + x] = sideOf(piece) === "bear" ? BEAR : TRAVELER;
+        }
+        return state;
+      }
+
+      function searchMoves(state, side) {
+        const moves = [];
+        const directions = side === BEAR ? BEAR_DIRECTIONS : DIRECTIONS;
+        for (let from = 0; from < state.length; from++) {
+          if (state[from] !== side) continue;
+          const x = from % SIZE;
+          const y = Math.floor(from / SIZE);
+          for (const [dx, dy] of directions) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (!isPlayable(nx, ny)) continue;
+            const adjacent = ny * SIZE + nx;
+            if (state[adjacent] === 0) {
+              moves.push({ from, to: adjacent });
+            } else if (side === TRAVELER && state[adjacent] === BEAR) {
+              const jx = nx + dx;
+              const jy = ny + dy;
+              if (!isPlayable(jx, jy)) continue;
+              const landing = jy * SIZE + jx;
+              if (state[landing] === 0) moves.push({ from, to: landing, capture: adjacent });
+            }
+          }
+        }
+        return moves;
+      }
+
+      function applySearchMove(state, side, move) {
+        const next = state.slice();
+        next[move.from] = 0;
+        next[move.to] = side;
+        if (side === TRAVELER && move.capture !== undefined) {
+          next[move.capture] = 0;
+        }
+        if (side !== BEAR) return next;
+
+        const x = move.to % SIZE;
+        const y = Math.floor(move.to / SIZE);
+        for (let position = 0; position < next.length; position++) {
+          if (next[position] !== TRAVELER) continue;
+          const tx = position % SIZE;
+          const ty = Math.floor(position / SIZE);
+          const captured = AXES.some(([dx, dy]) => {
+            const firstX = tx - dx;
+            const firstY = ty - dy;
+            const secondX = tx + dx;
+            const secondY = ty + dy;
+            if (!inside(firstX, firstY) || !inside(secondX, secondY)) return false;
+            const first = firstY * SIZE + firstX;
+            const second = secondY * SIZE + secondX;
+            return (move.to === first || move.to === second) &&
+              next[first] === BEAR && next[second] === BEAR;
+          });
+          if (captured) next[position] = 0;
+        }
+        return next;
+      }
+
+      function searchWinner(state) {
+        let travelerCount = 0;
+        for (let position = 0; position < state.length; position++) {
+          if (state[position] === TRAVELER) {
+            travelerCount++;
+            if (Math.floor(position / SIZE) === 0) return "traveler";
+          }
+        }
+        if (!travelerCount) return "bear";
+        if (!searchMoves(state, TRAVELER).length) return "bear";
+        if (!searchMoves(state, BEAR).length) return "traveler";
+        return null;
+      }
+
+      function evaluateSearchState(state) {
+        let score = 0;
+        const travelerMoves = searchMoves(state, TRAVELER);
+        const bearMoves = searchMoves(state, BEAR);
+        score += (12 - Math.min(12, travelerMoves.length)) * 20;
+        score += Math.min(20, bearMoves.length) * 3;
+
+        for (let position = 0; position < state.length; position++) {
+          if (state[position] !== TRAVELER) continue;
+          const x = position % SIZE;
+          const y = Math.floor(position / SIZE);
+          score -= (SIZE - 1 - y) * 65;
+          for (const move of travelerMoves) {
+            if (move.from === position && Math.floor(move.to / SIZE) === 0) {
+              score -= 450;
+            }
+          }
+          for (const [dx, dy] of DIRECTIONS) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (inside(nx, ny) && state[ny * SIZE + nx] === BEAR) score += 7;
+          }
+          for (const [dx, dy] of AXES) {
+            const ax = x - dx;
+            const ay = y - dy;
+            const bx = x + dx;
+            const by = y + dy;
+            if (!inside(ax, ay) || !inside(bx, by)) continue;
+            const first = state[ay * SIZE + ax];
+            const second = state[by * SIZE + bx];
+            if ((first === BEAR && second === 0) || (first === 0 && second === BEAR)) score += 15;
+          }
+        }
+        return score;
+      }
+
+      function searchPosition(state, side, depth, alpha, beta, ply) {
+        const gameWinner = searchWinner(state);
+        if (gameWinner) return gameWinner === "bear" ? 100000 - ply : -100000 + ply;
+        if (!depth) return evaluateSearchState(state);
+
+        const moves = searchMoves(state, side);
+        if (side === BEAR) {
+          let best = -Infinity;
+          for (const move of moves) {
+            const score = searchPosition(applySearchMove(state, side, move), TRAVELER, depth - 1, alpha, beta, ply + 1);
+            best = Math.max(best, score);
+            alpha = Math.max(alpha, best);
+            if (alpha >= beta) break;
+          }
+          return best;
+        }
+
+        let best = Infinity;
+        for (const move of moves) {
+          const score = searchPosition(applySearchMove(state, side, move), BEAR, depth - 1, alpha, beta, ply + 1);
+          best = Math.min(best, score);
+          beta = Math.min(beta, best);
+          if (alpha >= beta) break;
+        }
+        return best;
+      }
+
+      function chooseBearMove(state) {
+        let bestMove = null;
+        let bestScore = -Infinity;
+        let alpha = -Infinity;
+        const beta = Infinity;
+        for (const move of searchMoves(state, BEAR)) {
+          const score = searchPosition(applySearchMove(state, BEAR, move), TRAVELER, SEARCH_DEPTH - 1, alpha, beta, 1);
+          if (score > bestScore) {
+            bestScore = score;
+            bestMove = move;
+          }
+          alpha = Math.max(alpha, bestScore);
+        }
+        return bestMove;
+      }
+
+      function chooseTravelerMove(state) {
+        let bestMove = null;
+        let bestScore = Infinity;
+        for (const move of searchMoves(state, TRAVELER)) {
+          const score = searchPosition(applySearchMove(state, TRAVELER, move), BEAR, SEARCH_DEPTH - 1, -Infinity, Infinity, 1);
+          if (score < bestScore) {
+            bestScore = score;
+            bestMove = move;
+          }
+        }
+        return bestMove;
+      }
+
+      function scheduleAutomatedMove() {
+        aiThinking = true;
+        const currentGame = gameId;
+        render();
+        const executeMove = () => {
+          pendingAiMoveTimer = null;
+          if (currentGame !== gameId || gameOver) return;
+          const side = turn;
+          const move = side === "bear"
+            ? chooseBearMove(createSearchState())
+            : chooseTravelerMove(createSearchState());
+          if (!move) {
+            aiThinking = false;
+            finish(side === "bear" ? "traveler" : "bear", side === "bear"
+              ? "De ijsberen kunnen niet meer zetten."
+              : "Geen reiziger kan nog bewegen.");
+            return;
+          }
+
+          selected = `${move.from % SIZE},${Math.floor(move.from / SIZE)}`;
+          legalMoves = movesFrom(move.from % SIZE, Math.floor(move.from / SIZE), side);
+          aiThinking = false;
+          makeMove(move.to % SIZE, Math.floor(move.to / SIZE));
+        };
+        pendingAiMoveTimer = setTimeout(executeMove, 500 + Math.floor(Math.random() * 1001));
+      }
+
+      function startExampleGame() {
+        reset();
+        exampleGame = true;
+        setExampleButtonLabel("■ Stop voorbeeldspel");
+        scheduleAutomatedMove();
+      }
+
+      function isCapturedByMove(x, y, movedBearPosition) {
+        return AXES.some(([dx, dy]) => {
+          const firstFlank = key(x - dx, y - dy);
+          const secondFlank = key(x + dx, y + dy);
+          return (movedBearPosition === firstFlank || movedBearPosition === secondFlank) &&
+            pieces.get(firstFlank) === "bear" &&
+            pieces.get(secondFlank) === "bear";
+        });
+      }
+
+      function onPointClick(event) {
+        if (gameOver || aiThinking || exampleGame || turn !== "traveler") return;
+        const point = event.currentTarget;
+        const x = Number(point.dataset.x);
+        const y = Number(point.dataset.y);
+        const position = key(x, y);
+        const occupant = pieces.get(position);
+
+        if (selected && legalMoves.some(move => move.x === x && move.y === y)) {
+          makeMove(x, y);
+          return;
+        }
+
+        if (sideOf(occupant) === turn) {
+          const moves = movesFrom(x, y, turn);
+          selected = moves.length ? position : null;
+          legalMoves = moves;
+          render();
+          return;
+        }
+
+        selected = null;
+        legalMoves = [];
+        render();
+      }
+
+      function makeMove(x, y) {
+        const [fromX, fromY] = selected.split(",").map(Number);
+        const movingPiece = pieces.get(selected);
+        const movingSide = sideOf(movingPiece);
+        if (movingPiece === "bear" || (exampleGame && isTraveler(movingPiece))) {
+          const fromPoint = pointsElement.children[fromY * SIZE + fromX];
+          const token = fromPoint.querySelector(".piece");
+          pendingMoveAnimation = {
+            from: token.getBoundingClientRect(),
+            toX: x,
+            toY: y
+          };
+        }
+        pieces.delete(selected);
+        pieces.set(key(x, y), movingPiece);
+        if (movingSide === "traveler" && Math.max(Math.abs(x - fromX), Math.abs(y - fromY)) === 2) {
+          pieces.delete(key((fromX + x) / 2, (fromY + y) / 2));
+        }
+        selected = null;
+        legalMoves = [];
+
+        const arrivedTraveler = [...pieces].find(([position, piece]) =>
+          isTraveler(piece) && Number(position.split(",")[1]) === 0
+        );
+        if (arrivedTraveler) {
+          finish("traveler", "Een reiziger bereikt de overkant.");
+          return;
+        }
+
+        if (movingPiece === "bear") {
+          const captured = [];
+          for (const [position, piece] of pieces) {
+            if (!isTraveler(piece)) continue;
+            const [tx, ty] = position.split(",").map(Number);
+            if (isCapturedByMove(tx, ty, key(x, y))) captured.push(position);
+          }
+          for (const position of captured) pieces.delete(position);
+          if (![...pieces.values()].some(isTraveler)) {
+            finish("bear", "Beide reizigers zijn gevangen.");
+            return;
+          }
+        }
+
+        if (!hasMoves("traveler")) {
+          finish("bear", "Geen reiziger kan nog bewegen.");
+          return;
+        }
+
+        if (!hasMoves("bear")) {
+          finish("traveler", "De ijsberen kunnen niet meer zetten.");
+          return;
+        }
+
+        turn = turn === "traveler" ? "bear" : "traveler";
+        if (exampleGame || turn === "bear") {
+          scheduleAutomatedMove();
+          return;
+        }
+        render();
+      }
+
+      function finish(winnerSide, message) {
+        winner = winnerSide;
+        endMessage = message;
+        gameOver = true;
+        turn = winnerSide;
+        if (exampleGame) setExampleButtonLabel("↻ Nog een voorbeeldspel");
+        render();
+      }
+
+      function updateStatus() {
+        if (!gameOver && !hasMoves(turn)) {
+          if (turn === "traveler") {
+            finish("bear", "Geen reiziger kan nog bewegen.");
+          } else {
+            finish("traveler", "De ijsberen kunnen niet meer zetten.");
+          }
+          return;
+        }
+
+        const isTraveler = (winner || turn) === "traveler";
+        const exampleInProgress = exampleGame && !gameOver;
+        turnBanner.classList.toggle("finished", gameOver);
+        turnIcon.replaceChildren();
+        if (gameOver) {
+          turnIcon.textContent = "🏆";
+        } else if (isTraveler) {
+          turnIcon.textContent = "♟";
+        } else {
+          turnIcon.append(createPolarBearIcon("turn-status"));
+        }
+        const title = gameOver
+          ? `Spel afgelopen — ${isTraveler ? "zwart" : "wit"} heeft gewonnen!`
+          : exampleInProgress
+            ? (isTraveler ? "De reizigers denken na..." : "De ijsberen denken na...")
+            : (isTraveler ? "Zwart is aan zet" : "Wit is aan zet");
+        const hint = gameOver
+          ? endMessage
+          : exampleInProgress
+            ? "Automatisch voorbeeldspel."
+          : aiThinking
+            ? (turn === "bear" ? "De ijsberen denken na..." : "De reizigers denken na...")
+          : selected && legalMoves.length
+            ? "Kies een kruispunt om naartoe te verplaatsen."
+            : "Kies een stuk om te verplaatsen.";
+        const updateId = ++statusUpdateId;
+        let updated = false;
+        const applyStatus = () => {
+          if (updated || updateId !== statusUpdateId) return;
+          updated = true;
+          turnTitle.textContent = title;
+          turnHint.textContent = hint;
+        };
+        if (typeof requestAnimationFrame === "function") requestAnimationFrame(applyStatus);
+        setTimeout(applyStatus, 50);
+      }
+
+      function render() {
+        for (const point of pointsElement.children) {
+          const x = Number(point.dataset.x);
+          const y = Number(point.dataset.y);
+          const position = key(x, y);
+          const piece = pieces.get(position);
+          const side = sideOf(piece);
+          point.classList.toggle("selected", position === selected);
+          point.classList.toggle("target", legalMoves.some(move => move.x === x && move.y === y));
+          point.disabled = gameOver || aiThinking || exampleGame || turn === "bear";
+          point.setAttribute("aria-label", `${coordinate(x, y)}${side ? side === "bear" ? ", ijsbeer" : " " + (piece.icon === "horse" ? "zwart paard" : "zwarte ridder") : ", leeg kruispunt"}${position === selected ? ", geselecteerd" : ""}`);
+          point.replaceChildren();
+
+          if (piece) {
+            const token = document.createElement("span");
+            token.className = `piece ${side}`;
+            token.setAttribute("aria-hidden", "true");
+            if (side === "bear") {
+              token.append(createPolarBearIcon(`board-${x}-${y}`));
+            } else if (piece.icon === "horse") {
+              token.textContent = "♞";
+            } else {
+              const person = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+              person.setAttribute("viewBox", "0 0 32 32");
+              person.classList.add("traveler-icon");
+              const helmet = document.createElementNS("http://www.w3.org/2000/svg", "path");
+              helmet.setAttribute("d", "M9 10a7 7 0 0 1 14 0v3l-3 4h-8l-3-4z");
+              const plume = document.createElementNS("http://www.w3.org/2000/svg", "path");
+              plume.setAttribute("d", "M13 5C9 1 5 2 3 5c4-1 6 1 8 4l3 1z");
+              const armor = document.createElementNS("http://www.w3.org/2000/svg", "path");
+              armor.setAttribute("d", "M10 16 5 19 2 30h28l-3-11-5-3-6 3-6-3z");
+              const shield = document.createElementNS("http://www.w3.org/2000/svg", "path");
+              shield.setAttribute("d", "M3 18 8 17v8l-2.5 4L3 26z");
+              const visor = document.createElementNS("http://www.w3.org/2000/svg", "path");
+              visor.setAttribute("d", "M10 10h12l-1 2H11z");
+              visor.setAttribute("fill", "#eef5f8");
+              const swordBlade = document.createElementNS("http://www.w3.org/2000/svg", "path");
+              swordBlade.setAttribute("d", "m25 3 3 2-4 12-3-1z");
+              const swordGuard = document.createElementNS("http://www.w3.org/2000/svg", "path");
+              swordGuard.setAttribute("d", "m20 15 6 3-1 2-6-3z");
+              const swordGrip = document.createElementNS("http://www.w3.org/2000/svg", "path");
+              swordGrip.setAttribute("d", "m22 18 2 1-3 7-2-1z");
+              person.append(armor, shield, helmet, plume, visor, swordBlade, swordGuard, swordGrip);
+              token.append(person);
+            }
+            point.append(token);
+          }
+        }
+        updateStatus();
+        if (pendingMoveAnimation) {
+          const animation = pendingMoveAnimation;
+          pendingMoveAnimation = null;
+          const destination = pointsElement.children[animation.toY * SIZE + animation.toX];
+          const token = destination.querySelector(".piece");
+          const destinationRect = token.getBoundingClientRect();
+          const offsetX = animation.from.left - destinationRect.left;
+          const offsetY = animation.from.top - destinationRect.top;
+          token.style.animation = "none";
+          token.style.willChange = "transform";
+          const motion = token.animate(
+            [
+              { transform: `translate(${offsetX}px, ${offsetY}px)` },
+              { transform: "translate(0, 0)" }
+            ],
+            { duration: 500, easing: "ease-out" }
+          );
+          motion.onfinish = () => { token.style.willChange = ""; };
+        }
+      }
+
+      drawLines();
+      initPoints();
+      document.querySelector(".legend-dot.white").replaceChildren(createPolarBearIcon("legend"));
+      document.getElementById("restart").addEventListener("click", reset);
+      exampleGameButton.addEventListener("click", () => {
+        if (exampleGame && !gameOver) {
+          reset();
+        } else {
+          startExampleGame();
+        }
+      });
+      reset();
+    })();
+  </script>
+</body>
+</html>
