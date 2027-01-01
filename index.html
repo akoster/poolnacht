@@ -120,6 +120,17 @@
     .playback-button { padding: 8px 11px; font-size: 12px; }
     .playback-button:disabled { opacity: .45; cursor: not-allowed; }
     .playback-position { color: var(--muted); font-size: 12px; }
+    .language-toggle {
+      padding: 9px 10px;
+      border: 1px solid rgba(219, 232, 243, .19);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .035);
+      color: #eef4fa;
+      cursor: pointer;
+      font-size: 17px;
+      line-height: 1;
+    }
+    .language-toggle:hover { border-color: rgba(189, 232, 237, .5); background: rgba(189, 232, 237, .08); }
     [hidden] { display: none !important; }
 
     .layout {
@@ -406,6 +417,7 @@
       .playback-controls { justify-content: flex-start; flex-wrap: wrap; }
       .replay-message { text-align: left; }
       .replay-start, .playback-button { padding: 9px 10px; font-size: 11px; }
+      .language-toggle { padding: 8px; }
       .game-panel { padding: 11px; }
       .turn-banner { padding: 9px 11px; }
       .turn-hint { font-size: 11px; }
@@ -418,7 +430,7 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">❄</div>
         <div>
-          <p class="eyebrow">Een spel van tactiek</p>
+          <p class="eyebrow" id="page-tagline">Een spel van tactiek</p>
           <h1>Poolnacht</h1>
         </div>
       </div>
@@ -437,13 +449,14 @@
           <button class="playback-button" id="replay-next" type="button">Zet vooruit →</button>
           <span class="playback-position" id="playback-position"></span>
         </div>
+        <button class="language-toggle" id="language-toggle" type="button" aria-label="Schakel naar Engels" title="Schakel naar Engels">🇳🇱</button>
       </div>
     </header>
 
     <div class="layout">
-      <section class="game-panel" aria-label="Speelbord">
+      <section class="game-panel" id="game-panel" aria-label="Speelbord">
         <details class="fold-panel status-fold" open>
-          <summary>Spelstatus</summary>
+          <summary id="status-summary">Spelstatus</summary>
           <div class="turn-banner" id="turn-banner" aria-live="polite">
             <div class="turn-icon" id="turn-icon" aria-hidden="true">♟</div>
             <div class="turn-copy">
@@ -462,10 +475,10 @@
         </div>
 
         <details class="fold-panel moves-fold" id="moves-panel" open>
-          <summary>Partijzetten</summary>
+          <summary id="moves-summary">Partijzetten</summary>
           <div class="move-columns">
-            <div class="move-column">Zwart · reizigers</div>
-            <div class="move-column">Wit · ijsberen</div>
+            <div class="move-column" id="black-moves-heading">Zwart · reizigers</div>
+            <div class="move-column" id="white-moves-heading">Wit · ijsberen</div>
           </div>
           <pre class="move-history" id="move-history"><span class="move-empty">Nog geen zetten.</span></pre>
         </details>
@@ -473,16 +486,16 @@
       </section>
 
       <aside class="side-panel">
-        <h2>Hoe speel je?</h2>
-        <p>Jij speelt altijd met <strong>zwart</strong>; de computer bestuurt zeven witte ijsberen, die starten op A5 t/m E5, B4 en D4. Klik op een reiziger en daarna op een gemarkeerd kruispunt.</p>
-        <p class="rule"><strong>Jouw zetten</strong> — Verplaats één van je reizigers langs een lijn naar een leeg kruispunt. Je mag ook over een aangrenzende ijsbeer naar een leeg kruispunt erachter springen. De ijsbeer blijft op het bord.</p>
-        <p class="rule"><strong>Pas op</strong> — Na een zet van de computer wordt een reiziger gevangen als hij horizontaal of verticaal tussen twee ijsberen staat. Diagonale insluiting telt niet. Zodra één reiziger gevangen is, verlies je direct.</p>
-        <p class="rule"><strong>Doel</strong> — Breng minstens één reiziger naar rij 5 om te winnen. Je wint ook als de ijsberen geen geldige zet meer hebben. Je verliest als één reiziger gevangen is of geen van je reizigers nog kan bewegen.</p>
+        <h2 id="instructions-heading">Hoe speel je?</h2>
+        <p id="instructions-intro">Jij speelt altijd met <strong>zwart</strong>; de computer bestuurt zeven witte ijsberen, die starten op A5 t/m E5, B4 en D4. Klik op een reiziger en daarna op een gemarkeerd kruispunt.</p>
+        <p class="rule" id="instructions-moves"><strong>Jouw zetten</strong> — Verplaats één van je reizigers langs een lijn naar een leeg kruispunt. Je mag ook over een aangrenzende ijsbeer naar een leeg kruispunt erachter springen. De ijsbeer blijft op het bord.</p>
+        <p class="rule" id="instructions-capture"><strong>Pas op</strong> — Na een zet van de computer wordt een reiziger gevangen als hij horizontaal of verticaal tussen twee ijsberen staat. Diagonale insluiting telt niet. Zodra één reiziger gevangen is, verlies je direct.</p>
+        <p class="rule" id="instructions-goal"><strong>Doel</strong> — Breng minstens één reiziger naar rij 5 om te winnen. Je wint ook als de ijsberen geen geldige zet meer hebben. Je verliest als één reiziger gevangen is of geen van je reizigers nog kan bewegen.</p>
         <div class="legend">
-          <div class="legend-item"><span class="legend-dot black" aria-hidden="true">♞</span>Paard en ridder · zwart</div>
-          <div class="legend-item"><span class="legend-dot white" aria-hidden="true">🐻‍❄️</span>IJsbeer · wit</div>
+          <div class="legend-item"><span class="legend-dot black" aria-hidden="true">♞</span><span id="legend-black">Paard en ridder · zwart</span></div>
+          <div class="legend-item"><span class="legend-dot white" aria-hidden="true">🐻‍❄️</span><span id="legend-white">IJsbeer · wit</span></div>
         </div>
-        <p class="keyboard-note">Alle kruispunten zijn ook met Tab en Enter te bedienen.</p>
+        <p class="keyboard-note" id="keyboard-note">Alle kruispunten zijn ook met Tab en Enter te bedienen.</p>
       </aside>
     </div>
   </main>
@@ -504,6 +517,159 @@
       const SEARCH_TIME_LIMIT_MS = 2500;
       const TRAVELER = 1;
       const BEAR = 2;
+      let language = "nl";
+      const translations = {
+        nl: {
+          pageTitle: "Poolnacht — het poolspel",
+          tagline: "Een spel van tactiek",
+          switchLanguage: "Schakel naar Engels",
+          restart: "↻ Nieuw spel",
+          exampleStart: "▶ Voorbeeldspel",
+          exampleStop: "■ Stop voorbeeldspel",
+          exampleAgain: "↻ Nog een voorbeeldspel",
+          replayInputLabel: "Zetten om na te spelen",
+          replayPlaceholder: "Zwart eerst: D1-D2 B4-B3 B1-B2...",
+          replayStart: "Naspelen",
+          replayPrevious: "← Zet terug",
+          replayPause: "Ⅱ Pauzeren",
+          replayResume: "▶ Hervatten",
+          replayNext: "Zet vooruit →",
+          replayPosition: (current, total) => `Zet ${current} / ${total}`,
+          replayStatus: (current, total, paused) =>
+            `Zet ${current} van ${total} · ${paused ? "gepauzeerd" : "automatisch afspelen"}`,
+          gamePanelLabel: "Speelbord",
+          statusSummary: "Spelstatus",
+          movesSummary: "Partijzetten",
+          blackMovesHeading: "Zwart · reizigers",
+          whiteMovesHeading: "Wit · ijsberen",
+          emptyMoves: "Nog geen zetten.",
+          instructionsHeading: "Hoe speel je?",
+          instructionsIntro: "Jij speelt altijd met <strong>zwart</strong>; de computer bestuurt zeven witte ijsberen, die starten op A5 t/m E5, B4 en D4. Klik op een reiziger en daarna op een gemarkeerd kruispunt.",
+          instructionsMoves: "<strong>Jouw zetten</strong> — Verplaats één van je reizigers langs een lijn naar een leeg kruispunt. Je mag ook over een aangrenzende ijsbeer naar een leeg kruispunt erachter springen. De ijsbeer blijft op het bord.",
+          instructionsCapture: "<strong>Pas op</strong> — Na een zet van de computer wordt een reiziger gevangen als hij horizontaal of verticaal tussen twee ijsberen staat. Diagonale insluiting telt niet. Zodra één reiziger gevangen is, verlies je direct.",
+          instructionsGoal: "<strong>Doel</strong> — Breng minstens één reiziger naar rij 5 om te winnen. Je wint ook als de ijsberen geen geldige zet meer hebben. Je verliest als één reiziger gevangen is of geen van je reizigers nog kan bewegen.",
+          legendBlack: "Paard en ridder · zwart",
+          legendWhite: "IJsbeer · wit",
+          keyboardNote: "Alle kruispunten zijn ook met Tab en Enter te bedienen.",
+          boardLabel: "Poolnacht speelbord, vijf bij vijf kruispunten",
+          blackTurn: "Zwart is aan zet",
+          whiteTurn: "Wit is aan zet",
+          chooseTraveler: "Kies een reiziger om te verplaatsen.",
+          chooseDestination: "Kies een kruispunt om naartoe te verplaatsen.",
+          choosePiece: "Kies een stuk om te verplaatsen.",
+          gameOver: side => `Spel afgelopen — ${side} heeft gewonnen!`,
+          black: "zwart",
+          white: "wit",
+          travelersThinking: "De reizigers denken na...",
+          bearsThinking: "De ijsberen denken na...",
+          exampleStatus: "Automatisch voorbeeldspel.",
+          replayPaused: "Naspelen gepauzeerd",
+          replaying: "Partij wordt nagespeeld",
+          aiThinkingTravelers: "De reizigers denken na...",
+          aiThinkingBears: "De ijsberen denken na...",
+          searchNotYet: "Nog geen AI-zoekdiepte beschikbaar.",
+          searchActive: (depth, completed) =>
+            `AI onderzoekt diepte ${depth}; maximaal afgerond: ${completed} halve zetten.`,
+          searchPreparing: completed =>
+            `AI bereidt de zoekopdracht voor; maximaal afgerond: ${completed} halve zetten.`,
+          searchPrevious: depth => `Max. zoekdiepte vorige AI-zet: ${depth} halve zetten.`,
+          outcomeArrival: "Een reiziger bereikt de overkant.",
+          outcomeNoBearsMoves: "De ijsberen kunnen niet meer zetten.",
+          outcomeTravelerCaptured: "Een reiziger is gevangen.",
+          outcomeNoTravelerMoves: "Geen reiziger kan nog bewegen.",
+          replayNoMoves: "Geen zetten gevonden. Gebruik bijvoorbeeld B1-B2 A5-A4.",
+          replayAfterEnd: index => `Zet ${index} staat na het einde van de partij.`,
+          replayIllegal: (index, from, to, side) =>
+            `Zet ${index} (${from}-${to}) is geen geldige zet voor ${t(side)}.`,
+          replayFalseCapture: index => `Zet ${index} heeft geen vangst, maar eindigt op +.`,
+          replayEnded: index => `De partij is al afgelopen na zet ${index}.`,
+          emptyPoint: "leeg kruispunt",
+          polarBear: "ijsbeer",
+          blackHorse: "zwart paard",
+          blackTraveler: "zwarte ridder",
+          selected: "geselecteerd",
+          noBearsCanMove: "De ijsberen kunnen niet meer zetten.",
+          noTravelerCanMove: "Geen reiziger kan nog bewegen."
+        },
+        en: {
+          pageTitle: "Poolnacht — the polar night game",
+          tagline: "A game of tactics",
+          switchLanguage: "Switch to Dutch",
+          restart: "↻ New game",
+          exampleStart: "▶ Example game",
+          exampleStop: "■ Stop example",
+          exampleAgain: "↻ Another example game",
+          replayInputLabel: "Moves to replay",
+          replayPlaceholder: "Black first: D1-D2 B4-B3 B1-B2...",
+          replayStart: "Replay",
+          replayPrevious: "← Back one move",
+          replayPause: "Ⅱ Pause",
+          replayResume: "▶ Resume",
+          replayNext: "Forward one move →",
+          replayPosition: (current, total) => `Move ${current} / ${total}`,
+          replayStatus: (current, total, paused) =>
+            `Move ${current} of ${total} · ${paused ? "paused" : "playing automatically"}`,
+          gamePanelLabel: "Game board",
+          statusSummary: "Game status",
+          movesSummary: "Game moves",
+          blackMovesHeading: "Black · travelers",
+          whiteMovesHeading: "White · polar bears",
+          emptyMoves: "No moves yet.",
+          instructionsHeading: "How to play",
+          instructionsIntro: "You always play as <strong>black</strong>; the computer controls seven white polar bears, starting on A5–E5, B4, and D4. Click a traveler, then a highlighted intersection.",
+          instructionsMoves: "<strong>Your moves</strong> — Move one of your travelers along a line to an empty intersection. You may also jump over an adjacent polar bear to the empty intersection beyond it. The bear stays on the board.",
+          instructionsCapture: "<strong>Watch out</strong> — After the computer moves, a traveler is captured if it is flanked horizontally or vertically by two polar bears. Diagonal captures do not count. Black loses immediately if either traveler is captured.",
+          instructionsGoal: "<strong>Goal</strong> — Get at least one traveler to row 5 to win. You also win if the polar bears have no legal moves. You lose if a traveler is captured or neither traveler can move.",
+          legendBlack: "Knight and traveler · black",
+          legendWhite: "Polar bear · white",
+          keyboardNote: "All intersections can also be selected with Tab and Enter.",
+          boardLabel: "Poolnacht game board, five by five intersections",
+          blackTurn: "Black to move",
+          whiteTurn: "White to move",
+          chooseTraveler: "Choose a traveler to move.",
+          chooseDestination: "Choose an intersection to move to.",
+          choosePiece: "Choose a piece to move.",
+          gameOver: side => `Game over — ${side} wins!`,
+          black: "Black",
+          white: "White",
+          travelersThinking: "The travelers are thinking...",
+          bearsThinking: "The polar bears are thinking...",
+          exampleStatus: "Automatic example game.",
+          replayPaused: "Replay paused",
+          replaying: "Replaying game",
+          aiThinkingTravelers: "The travelers are thinking...",
+          aiThinkingBears: "The polar bears are thinking...",
+          searchNotYet: "No AI search depth available yet.",
+          searchActive: (depth, completed) =>
+            `AI searching depth ${depth}; maximum completed: ${completed} plies.`,
+          searchPreparing: completed =>
+            `AI preparing search; maximum completed: ${completed} plies.`,
+          searchPrevious: depth => `Max. search depth on previous AI move: ${depth} plies.`,
+          outcomeArrival: "A traveler reaches the far side.",
+          outcomeNoBearsMoves: "The polar bears have no legal moves.",
+          outcomeTravelerCaptured: "A traveler is captured.",
+          outcomeNoTravelerMoves: "Neither traveler can move.",
+          replayNoMoves: "No moves found. For example: B1-B2 A5-A4.",
+          replayAfterEnd: index => `Move ${index} is after the game has ended.`,
+          replayIllegal: (index, from, to, side) =>
+            `Move ${index} (${from}-${to}) is not a legal move for ${t(side)}.`,
+          replayFalseCapture: index => `Move ${index} is not a capture, but has a + suffix.`,
+          replayEnded: index => `The game has already ended after move ${index}.`,
+          emptyPoint: "empty intersection",
+          polarBear: "polar bear",
+          blackHorse: "black horse",
+          blackTraveler: "black traveler",
+          selected: "selected",
+          noBearsCanMove: "The polar bears have no legal moves.",
+          noTravelerCanMove: "Neither traveler can move."
+        }
+      };
+
+      function t(key, ...args) {
+        const value = translations[language][key];
+        return typeof value === "function" ? value(...args) : value;
+      }
+
       const pointsElement = document.getElementById("points");
       const linesElement = document.querySelector(".lines");
       const turnBanner = document.getElementById("turn-banner");
@@ -521,6 +687,7 @@
       const replayNextButton = document.getElementById("replay-next");
       const playbackPosition = document.getElementById("playback-position");
       const moveHistoryElement = document.getElementById("move-history");
+      const languageToggleButton = document.getElementById("language-toggle");
 
       let pieces;
       let turn;
@@ -528,7 +695,10 @@
       let legalMoves;
       let gameOver;
       let winner;
-      let endMessage;
+      let endMessageKey;
+      let endMessageArgs;
+      let replayErrorKey = null;
+      let replayErrorArgs = [];
       let aiThinking;
       let searchAborted = false;
       let exampleGame = false;
@@ -712,7 +882,8 @@
         legalMoves = [];
         gameOver = false;
         winner = null;
-        endMessage = "";
+        endMessageKey = null;
+        endMessageArgs = [];
         aiThinking = false;
         exampleGame = false;
         replayMode = false;
@@ -725,8 +896,10 @@
         replayStartButton.disabled = false;
         replayMessage.textContent = "";
         replayMessage.hidden = true;
+        replayErrorKey = null;
+        replayErrorArgs = [];
         playbackControls.hidden = true;
-        setExampleButtonLabel("▶ Voorbeeldspel");
+        setExampleButtonLabel(t("exampleStart"));
         gameId++;
         render();
       }
@@ -839,18 +1012,18 @@
       function outcomeMessage(state, gameWinner) {
         if (gameWinner === "traveler") {
           return state.some((piece, position) => piece === TRAVELER && Math.floor(position / SIZE) === 0)
-            ? "Een reiziger bereikt de overkant."
-            : "De ijsberen kunnen niet meer zetten.";
+            ? "outcomeArrival"
+            : "outcomeNoBearsMoves";
         }
         if (state.filter(piece => piece === TRAVELER).length < 2) {
-          return "Een reiziger is gevangen.";
+          return "outcomeTravelerCaptured";
         }
-        return "Geen reiziger kan nog bewegen.";
+        return "outcomeNoTravelerMoves";
       }
 
       function parseReplay(text) {
         const tokens = [...text.matchAll(/([A-E][1-5])\s*-\s*([A-E][1-5])(\+)?/gi)];
-        if (!tokens.length) return { error: "Geen zetten gevonden. Gebruik bijvoorbeeld B1 - B2, A5 - A4." };
+        if (!tokens.length) return { errorKey: "replayNoMoves" };
 
         let state = createSearchState(createInitialPieces());
         let visualPieces = createInitialPieces();
@@ -860,7 +1033,8 @@
           pieces: new Map(visualPieces),
           turn: "traveler",
           winner: null,
-          endMessage: ""
+          endMessageKey: null,
+          endMessageArgs: []
         }];
 
         for (let index = 0; index < tokens.length; index++) {
@@ -872,15 +1046,17 @@
           const from = fromY * SIZE + fromX;
           const to = toY * SIZE + toX;
           if (searchWinner(state)) {
-            return { error: `Zet ${index + 1} staat na het einde van de partij.` };
+            return { errorKey: "replayAfterEnd", errorArgs: [index + 1] };
           }
 
           const move = searchMoves(state, side).find(candidate =>
             candidate.from === from && candidate.to === to
           );
           if (!move) {
-            const sideName = side === TRAVELER ? "zwart" : "wit";
-            return { error: `Zet ${index + 1} (${fromText} - ${toText}) is geen geldige zet voor ${sideName}.` };
+            return {
+              errorKey: "replayIllegal",
+              errorArgs: [index + 1, fromText.toUpperCase(), toText.toUpperCase(), side === TRAVELER ? "black" : "white"]
+            };
           }
 
           const nextState = applySearchMove(state, side, move);
@@ -893,7 +1069,7 @@
             }
           }
           if (captureMark && !capturedPositions.length) {
-            return { error: `Zet ${index + 1} heeft geen vangst, maar eindigt op +.` };
+            return { errorKey: "replayFalseCapture", errorArgs: [index + 1] };
           }
 
           const fromPosition = key(fromX, fromY);
@@ -917,13 +1093,14 @@
             pieces: new Map(visualPieces),
             turn: gameWinner || nextSide,
             winner: gameWinner,
-            endMessage: gameWinner ? outcomeMessage(nextState, gameWinner) : ""
+            endMessageKey: gameWinner ? outcomeMessage(nextState, gameWinner) : null,
+            endMessageArgs: []
           });
           state = nextState;
           side = side === TRAVELER ? BEAR : TRAVELER;
 
           if (gameWinner && index < tokens.length - 1) {
-            return { error: `De partij is al afgelopen na zet ${index + 1}.` };
+            return { errorKey: "replayEnded", errorArgs: [index + 1] };
           }
         }
 
@@ -935,7 +1112,7 @@
         if (!moveHistory.length) {
           const empty = document.createElement("span");
           empty.className = "move-empty";
-          empty.textContent = "Nog geen zetten.";
+          empty.textContent = t("emptyMoves");
           moveHistoryElement.append(empty);
           return;
         }
@@ -973,8 +1150,8 @@
         replayPreviousButton.disabled = currentPly === 0;
         replayNextButton.disabled = currentPly >= moveHistory.length;
         replayToggleButton.disabled = currentPly >= moveHistory.length;
-        replayToggleButton.textContent = playbackTimer === null ? "▶ Hervatten" : "Ⅱ Pauzeren";
-        playbackPosition.textContent = `Zet ${currentPly} / ${moveHistory.length}`;
+        replayToggleButton.textContent = playbackTimer === null ? t("replayResume") : t("replayPause");
+        playbackPosition.textContent = t("replayPosition", currentPly, moveHistory.length);
       }
 
       function restoreReplayPly(ply) {
@@ -983,7 +1160,8 @@
         turn = snapshot.turn;
         winner = snapshot.winner;
         gameOver = Boolean(snapshot.winner);
-        endMessage = snapshot.endMessage;
+        endMessageKey = snapshot.endMessageKey;
+        endMessageArgs = snapshot.endMessageArgs;
         selected = null;
         legalMoves = [];
         aiThinking = false;
@@ -1004,8 +1182,10 @@
 
       function startReplay() {
         const replay = parseReplay(replayInput.value);
-        if (replay.error) {
-          replayMessage.textContent = replay.error;
+        if (replay.errorKey) {
+          replayErrorKey = replay.errorKey;
+          replayErrorArgs = replay.errorArgs || [];
+          replayMessage.textContent = t(replayErrorKey, ...replayErrorArgs);
           replayMessage.hidden = false;
           return;
         }
@@ -1015,6 +1195,8 @@
         moveHistory = replay.moves;
         replaySnapshots = replay.snapshots;
         currentPly = 0;
+        replayErrorKey = null;
+        replayErrorArgs = [];
         replayMessage.textContent = "";
         replayMessage.hidden = true;
         render();
@@ -1171,8 +1353,8 @@
           if (!move) {
             aiThinking = false;
             finish(side === "bear" ? "traveler" : "bear", side === "bear"
-              ? "De ijsberen kunnen niet meer zetten."
-              : "Geen reiziger kan nog bewegen.");
+              ? "outcomeNoBearsMoves"
+              : "outcomeNoTravelerMoves");
             return;
           }
 
@@ -1187,7 +1369,7 @@
       function startExampleGame() {
         reset();
         exampleGame = true;
-        setExampleButtonLabel("■ Stop voorbeeldspel");
+        setExampleButtonLabel(t("exampleStop"));
         scheduleAutomatedMove();
       }
 
@@ -1258,7 +1440,7 @@
           isTraveler(piece) && Number(position.split(",")[1]) === 0
         );
         if (arrivedTraveler) {
-          finish("traveler", "Een reiziger bereikt de overkant.");
+          finish("traveler", "outcomeArrival");
           return;
         }
 
@@ -1272,18 +1454,18 @@
           for (const position of captured) pieces.delete(position);
           if (captured.length) {
             moveRecord.capture = true;
-            finish("bear", "Een reiziger is gevangen.");
+            finish("bear", "outcomeTravelerCaptured");
             return;
           }
         }
 
         if (!hasMoves("traveler")) {
-          finish("bear", "Geen reiziger kan nog bewegen.");
+          finish("bear", "outcomeNoTravelerMoves");
           return;
         }
 
         if (!hasMoves("bear")) {
-          finish("traveler", "De ijsberen kunnen niet meer zetten.");
+          finish("traveler", "outcomeNoBearsMoves");
           return;
         }
 
@@ -1295,21 +1477,22 @@
         render();
       }
 
-      function finish(winnerSide, message) {
+      function finish(winnerSide, messageKey, ...messageArgs) {
         winner = winnerSide;
-        endMessage = message;
+        endMessageKey = messageKey;
+        endMessageArgs = messageArgs;
         gameOver = true;
         turn = winnerSide;
-        if (exampleGame) setExampleButtonLabel("↻ Nog een voorbeeldspel");
+        if (exampleGame) setExampleButtonLabel(t("exampleAgain"));
         render();
       }
 
       function updateStatus() {
         if (!gameOver && !hasMoves(turn)) {
           if (turn === "traveler") {
-            finish("bear", "Geen reiziger kan nog bewegen.");
+            finish("bear", "outcomeNoTravelerMoves");
           } else {
-            finish("traveler", "De ijsberen kunnen niet meer zetten.");
+            finish("traveler", "outcomeNoBearsMoves");
           }
           return;
         }
@@ -1327,23 +1510,23 @@
           turnIcon.append(createPolarBearIcon("turn-status"));
         }
         const title = gameOver
-          ? `Spel afgelopen — ${isTraveler ? "zwart" : "wit"} heeft gewonnen!`
+          ? t("gameOver", t(isTraveler ? "black" : "white"))
           : exampleInProgress
-            ? (isTraveler ? "De reizigers denken na..." : "De ijsberen denken na...")
+            ? t(isTraveler ? "travelersThinking" : "bearsThinking")
             : replayInProgress
-              ? (playbackTimer === null ? "Naspelen gepauzeerd" : "Partij wordt nagespeeld")
-            : (isTraveler ? "Zwart is aan zet" : "Wit is aan zet");
+              ? (playbackTimer === null ? t("replayPaused") : t("replaying"))
+            : t(isTraveler ? "blackTurn" : "whiteTurn");
         const hint = gameOver
-          ? endMessage
+          ? t(endMessageKey, ...endMessageArgs)
           : exampleInProgress
-            ? "Automatisch voorbeeldspel."
+            ? t("exampleStatus")
             : replayInProgress
-              ? `Zet ${currentPly} van ${moveHistory.length} · ${playbackTimer === null ? "gepauzeerd" : "automatisch afspelen"}`
-          : aiThinking
-            ? (turn === "bear" ? "De ijsberen denken na..." : "De reizigers denken na...")
-          : selected && legalMoves.length
-            ? "Kies een kruispunt om naartoe te verplaatsen."
-            : "Kies een stuk om te verplaatsen.";
+              ? t("replayStatus", currentPly, moveHistory.length, playbackTimer === null)
+              : aiThinking
+                ? t(turn === "bear" ? "aiThinkingBears" : "aiThinkingTravelers")
+                : selected && legalMoves.length
+                  ? t("chooseDestination")
+                  : t("choosePiece");
         const updateId = ++statusUpdateId;
         let updated = false;
         const applyStatus = () => {
@@ -1356,19 +1539,57 @@
         setTimeout(applyStatus, 50);
       }
 
+      function applyLanguage() {
+        document.documentElement.lang = language;
+        document.title = t("pageTitle");
+        const textIds = {
+          "page-tagline": "tagline",
+          "restart": "restart",
+          "replay-start": "replayStart",
+          "replay-previous": "replayPrevious",
+          "replay-next": "replayNext",
+          "game-panel": "gamePanelLabel",
+          "status-summary": "statusSummary",
+          "moves-summary": "movesSummary",
+          "black-moves-heading": "blackMovesHeading",
+          "white-moves-heading": "whiteMovesHeading",
+          "instructions-heading": "instructionsHeading",
+          "legend-black": "legendBlack",
+          "legend-white": "legendWhite",
+          "keyboard-note": "keyboardNote"
+        };
+        for (const [id, key] of Object.entries(textIds)) {
+          const element = document.getElementById(id);
+          if (id === "game-panel") element.setAttribute("aria-label", t(key));
+          else element.textContent = t(key);
+        }
+
+        document.getElementById("instructions-intro").innerHTML = t("instructionsIntro");
+        document.getElementById("instructions-moves").innerHTML = t("instructionsMoves");
+        document.getElementById("instructions-capture").innerHTML = t("instructionsCapture");
+        document.getElementById("instructions-goal").innerHTML = t("instructionsGoal");
+        document.getElementById("board").setAttribute("aria-label", t("boardLabel"));
+        replayInput.setAttribute("aria-label", t("replayInputLabel"));
+        replayInput.placeholder = t("replayPlaceholder");
+        replayToggleButton.textContent = playbackTimer === null ? t("replayResume") : t("replayPause");
+        languageToggleButton.textContent = language === "nl" ? "🇳🇱" : "🇬🇧";
+        languageToggleButton.setAttribute("aria-label", t("switchLanguage"));
+        languageToggleButton.title = t("switchLanguage");
+        setExampleButtonLabel(t(exampleGame ? gameOver ? "exampleAgain" : "exampleStop" : "exampleStart"));
+        if (replayErrorKey) replayMessage.textContent = t(replayErrorKey, ...replayErrorArgs);
+        render();
+      }
+
       function updateSearchDepthDisplay() {
         if (activeSearchDepth !== null) {
-          const activeDepth = activeSearchDepth
-            ? ` onderzoekt diepte ${activeSearchDepth}`
-            : " bereidt de zoekopdracht voor";
           const completedDepth = lastSearchDepth === null ? 0 : lastSearchDepth;
-          searchDepthElement.textContent =
-            `AI${activeDepth}; maximaal afgerond: ${completedDepth} halve zetten.`;
+          searchDepthElement.textContent = activeSearchDepth
+            ? t("searchActive", activeSearchDepth, completedDepth)
+            : t("searchPreparing", completedDepth);
         } else if (lastSearchDepth === null) {
-          searchDepthElement.textContent = "Nog geen AI-zoekdiepte beschikbaar.";
+          searchDepthElement.textContent = t("searchNotYet");
         } else {
-          searchDepthElement.textContent =
-            `Max. zoekdiepte vorige AI-zet: ${lastSearchDepth} halve zetten.`;
+          searchDepthElement.textContent = t("searchPrevious", lastSearchDepth);
         }
       }
 
@@ -1382,7 +1603,15 @@
           point.classList.toggle("selected", position === selected);
           point.classList.toggle("target", legalMoves.some(move => move.x === x && move.y === y));
           point.disabled = gameOver || aiThinking || exampleGame || replayMode || turn === "bear";
-          point.setAttribute("aria-label", `${coordinate(x, y)}${side ? side === "bear" ? ", ijsbeer" : " " + (piece.icon === "horse" ? "zwart paard" : "zwarte ridder") : ", leeg kruispunt"}${position === selected ? ", geselecteerd" : ""}`);
+          const pieceLabel = side === "bear"
+            ? t("polarBear")
+            : side === "traveler"
+              ? t(piece.icon === "horse" ? "blackHorse" : "blackTraveler")
+              : t("emptyPoint");
+          point.setAttribute(
+            "aria-label",
+            `${coordinate(x, y)}, ${pieceLabel}${position === selected ? `, ${t("selected")}` : ""}`
+          );
           point.replaceChildren();
 
           if (piece) {
@@ -1449,6 +1678,10 @@
       initPoints();
       document.querySelector(".legend-dot.white").replaceChildren(createPolarBearIcon("legend"));
       document.getElementById("restart").addEventListener("click", reset);
+      languageToggleButton.addEventListener("click", () => {
+        language = language === "nl" ? "en" : "nl";
+        applyLanguage();
+      });
       replayStartButton.addEventListener("click", startReplay);
       replayInput.addEventListener("keydown", event => {
         if (event.key === "Enter") startReplay();
@@ -1479,6 +1712,7 @@
         }
       });
       reset();
+      applyLanguage();
     })();
   </script>
 </body>

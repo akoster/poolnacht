@@ -6,7 +6,9 @@ Poolnacht is een strategiespel voor twee kanten op een bord van 5 bij 5 kruispun
 
 Open `index.html` in een moderne webbrowser. Je speelt met zwart tegen de AI met wit. Klik op een zwart stuk en daarna op een groen gemarkeerd kruispunt. Gebruik **Nieuw spel** om opnieuw te beginnen.
 
-Met **Voorbeeldspel** spelen beide kanten automatisch tegen elkaar. Zwarte en witte stukken schuiven tijdens het voorbeeldspel naar hun nieuwe positie.
+Gebruik de vlagknop bovenaan om tussen Nederlands en Engels te wisselen. Met **Voorbeeldspel** spelen beide kanten automatisch tegen elkaar. Zwarte en witte stukken schuiven tijdens het voorbeeldspel naar hun nieuwe positie.
+
+Plak of typ een reeks zetten in het invoerveld bovenaan en kies **Naspelen**. De zetten in het paneel **Partijzetten** zijn in volgorde kopieerbaar; tijdens het afspelen kun je pauzeren, teruggaan en vooruitgaan.
 
 ## Beginopstelling
 
