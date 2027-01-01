@@ -491,10 +491,9 @@
 
       <aside class="side-panel">
         <h2 id="instructions-heading">Hoe speel je?</h2>
-        <p id="instructions-intro">Jij speelt altijd met <strong>zwart</strong>; de computer bestuurt vijf witte ijsberen, die starten op A5, B5, D5, E5 en C4. Klik op een reiziger en daarna op een gemarkeerd kruispunt.</p>
-        <p class="rule" id="instructions-moves"><strong>Jouw zetten</strong> — Verplaats één van je reizigers langs een lijn naar een leeg kruispunt. Je mag ook over een aangrenzende ijsbeer naar een leeg kruispunt erachter springen. De ijsbeer blijft op het bord.</p>
-        <p class="rule" id="instructions-capture"><strong>Pas op</strong> — Na een zet van de computer wordt een reiziger gevangen als hij horizontaal of verticaal tussen twee ijsberen staat. Diagonale insluiting telt niet. Zodra één reiziger gevangen is, verlies je direct.</p>
-        <p class="rule" id="instructions-goal"><strong>Doel</strong> — Breng minstens één reiziger naar rij 5 om te winnen. Je wint ook als de ijsberen geen geldige zet meer hebben. Je verliest als één reiziger gevangen is of geen van je reizigers nog kan bewegen.</p>
+        <p id="instructions-intro">Breng een van je stukken naar de overkant om te winnen.</p>
+        <p class="rule" id="instructions-moves">Klik op een van jouw zwarte stukken en daarna op een groen gemarkeerd kruispunt om er naartoe te bewegen. Je kunt je stukken langs de lijnen in alle richtingen naar een aangrenzend leeg kruispunt verplaatsen. Je kunt ook over een aangrenzende ijsbeer springen en landen op het lege kruispunt er direct achter. IJsberen kunnen niet omhoog bewegen; ze kunnen alleen zijwaarts, recht omlaag of diagonaal omlaag bewegen.</p>
+        <p class="rule" id="instructions-capture"><strong>Pas op</strong> — Als een van je stukken door een zet van een ijsbeer aan twee kanten wordt ingesloten, dan wordt dat stuk gevangen en verlies je direct. Je kunt alleen links en rechts, of boven en onder worden ingesloten. Als je zelf tussen twee ijsberen in gaat staan, wordt je stuk niet gevangen.</p>
         <div class="legend">
           <div class="legend-item"><span class="legend-dot black" aria-hidden="true">♞</span><span id="legend-black">Paard en ridder · zwart</span></div>
           <div class="legend-item"><span class="legend-dot white" aria-hidden="true">🐻‍❄️</span><span id="legend-white">IJsbeer · wit</span></div>
@@ -525,7 +524,7 @@
       const analysisMode = new URLSearchParams(window.location.search).get("analysis") === "true";
       const translations = {
         nl: {
-          pageTitle: "Poolnacht — het poolspel",
+          pageTitle: "Poolnacht — passeer de ijsberen",
           tagline: "Een spel van tactiek",
           switchLanguage: "Schakel naar Engels",
           restart: "↻ Nieuw spel",
@@ -548,11 +547,10 @@
           whiteMovesHeading: "Wit · ijsberen",
           emptyMoves: "Nog geen zetten.",
           instructionsHeading: "Hoe speel je?",
-          instructionsIntro: "Jij speelt altijd met <strong>zwart</strong>; de computer bestuurt vijf witte ijsberen, die starten op A5, B5, D5, E5 en C4. Klik op een reiziger en daarna op een gemarkeerd kruispunt.",
-          instructionsMoves: "<strong>Jouw zetten</strong> — Verplaats één van je reizigers langs een lijn naar een leeg kruispunt. Je mag ook over een aangrenzende ijsbeer naar een leeg kruispunt erachter springen. De ijsbeer blijft op het bord.",
-          instructionsCapture: "<strong>Pas op</strong> — Na een zet van de computer wordt een reiziger gevangen als hij horizontaal of verticaal tussen twee ijsberen staat. Diagonale insluiting telt niet. Zodra één reiziger gevangen is, verlies je direct.",
-          instructionsGoal: "<strong>Doel</strong> — Breng minstens één reiziger naar rij 5 om te winnen. Je wint ook als de ijsberen geen geldige zet meer hebben. Je verliest als één reiziger gevangen is of geen van je reizigers nog kan bewegen.",
-          legendBlack: "Paard en ridder · zwart",
+          instructionsIntro: "Breng een van je stukken naar de overkant om te winnen.",
+          instructionsMoves: "Klik op een van jouw zwarte stukken en daarna op een groen gemarkeerd kruispunt om er naartoe te bewegen. Je kunt je stukken langs de lijnen in alle richtingen naar een aangrenzend leeg kruispunt verplaatsen. Je kunt ook over een aangrenzende ijsbeer springen en landen op het lege kruispunt er direct achter. IJsberen kunnen niet omhoog bewegen; ze kunnen alleen zijwaarts, recht omlaag of diagonaal omlaag bewegen.",
+          instructionsCapture: "<strong>Pas op</strong> — Als een van je stukken door een zet van een ijsbeer aan twee kanten wordt ingesloten, dan wordt dat stuk gevangen en verlies je direct. Je kunt alleen links en rechts, of boven en onder worden ingesloten. Als je zelf tussen twee ijsberen in gaat staan, wordt je stuk niet gevangen.",
+          legendBlack: "Ridder en paard · zwart",
           legendWhite: "IJsbeer · wit",
           keyboardNote: "Alle kruispunten zijn ook met Tab en Enter te bedienen.",
           boardLabel: "Poolnacht speelbord, vijf bij vijf kruispunten",
@@ -596,7 +594,7 @@
           noTravelerCanMove: "Geen reiziger kan nog bewegen."
         },
         en: {
-          pageTitle: "Poolnacht — the polar night game",
+          pageTitle: "Poolnacht — get past the polar bears",
           tagline: "A game of tactics",
           switchLanguage: "Switch to Dutch",
           restart: "↻ New game",
@@ -619,11 +617,10 @@
           whiteMovesHeading: "White · polar bears",
           emptyMoves: "No moves yet.",
           instructionsHeading: "How to play",
-          instructionsIntro: "You always play as <strong>black</strong>; the computer controls five white polar bears, starting on A5, B5, D5, E5, and C4. Click a traveler, then a highlighted intersection.",
-          instructionsMoves: "<strong>Your moves</strong> — Move one of your travelers along a line to an empty intersection. You may also jump over an adjacent polar bear to the empty intersection beyond it. The bear stays on the board.",
-          instructionsCapture: "<strong>Watch out</strong> — After the computer moves, a traveler is captured if it is flanked horizontally or vertically by two polar bears. Diagonal captures do not count. Black loses immediately if either traveler is captured.",
-          instructionsGoal: "<strong>Goal</strong> — Get at least one traveler to row 5 to win. You also win if the polar bears have no legal moves. You lose if a traveler is captured or neither traveler can move.",
-          legendBlack: "Knight and traveler · black",
+          instructionsIntro: "Get one of your pieces to the far side to win.",
+          instructionsMoves: "Click one of your black pieces, then on a green highlighted intersection to move there. Your pieces can move in any direction along the lines to an adjacent empty intersection. You can also jump over an adjacent polar bear and land on the empty intersection directly beyond it. Polar bears cannot move up; they can move only sideways, straight down, or diagonally down.",
+          instructionsCapture: "<strong>Watch out</strong> — If a polar bear's move traps one of your pieces between two bears, your pieces is captured and you lose immediately. You can only be trapped from left and right, or from above and below. Moving between two bears yourself does not capture your piece.",
+          legendBlack: "Knight and horse · black",
           legendWhite: "Polar bear · white",
           keyboardNote: "All intersections can also be selected with Tab and Enter.",
           boardLabel: "Poolnacht game board, five by five intersections",
@@ -747,6 +744,20 @@
 
       function coordinate(x, y) {
         return `${LETTERS[x]}${SIZE - y}`;
+      }
+
+      function prepareMoveAnimation(from, to) {
+        const fromX = LETTERS.indexOf(from[0]);
+        const fromY = SIZE - Number(from[1]);
+        const toX = LETTERS.indexOf(to[0]);
+        const toY = SIZE - Number(to[1]);
+        const token = pointsElement.children[fromY * SIZE + fromX].querySelector(".piece");
+        if (!token) return;
+        pendingMoveAnimation = {
+          from: token.getBoundingClientRect(),
+          toX,
+          toY
+        };
       }
 
       function createPolarBearIcon(id) {
@@ -1160,6 +1171,13 @@
       }
 
       function restoreReplayPly(ply) {
+        if (ply > currentPly) {
+          const move = moveHistory[ply - 1];
+          prepareMoveAnimation(move.from, move.to);
+        } else if (ply < currentPly) {
+          const move = moveHistory[currentPly - 1];
+          prepareMoveAnimation(move.to, move.from);
+        }
         const snapshot = replaySnapshots[ply];
         pieces = new Map(snapshot.pieces);
         turn = snapshot.turn;
@@ -1232,14 +1250,14 @@
 
         let score = 0;
         score -= travelerMoves.length * 50;
-        score += bearMoves.length * 30;
-        for (const bear of bears) {
-          const bearRow = Math.floor(bear / SIZE);
-          for (const traveler of travelers) {
-            const travelerRow = Math.floor(traveler / SIZE);
-            if (bearRow > travelerRow) score -= (bearRow - travelerRow) * 20;
-          }
-        }
+        score += bearMoves.length * 20;
+        // for (const bear of bears) {
+        //   const bearRow = Math.floor(bear / SIZE);
+        //   for (const traveler of travelers) {
+        //     const travelerRow = Math.floor(traveler / SIZE);
+        //     if (bearRow > travelerRow) score -= (bearRow - travelerRow) * 20;
+        //   }
+        // }
         return score;
       }
 
@@ -1426,13 +1444,7 @@
           capture: false
         };
         if (movingPiece === "bear" || (exampleGame && isTraveler(movingPiece))) {
-          const fromPoint = pointsElement.children[fromY * SIZE + fromX];
-          const token = fromPoint.querySelector(".piece");
-          pendingMoveAnimation = {
-            from: token.getBoundingClientRect(),
-            toX: x,
-            toY: y
-          };
+          prepareMoveAnimation(coordinate(fromX, fromY), coordinate(x, y));
         }
         pieces.delete(selected);
         pieces.set(key(x, y), movingPiece);
@@ -1571,7 +1583,6 @@
         document.getElementById("instructions-intro").innerHTML = t("instructionsIntro");
         document.getElementById("instructions-moves").innerHTML = t("instructionsMoves");
         document.getElementById("instructions-capture").innerHTML = t("instructionsCapture");
-        document.getElementById("instructions-goal").innerHTML = t("instructionsGoal");
         document.getElementById("board").setAttribute("aria-label", t("boardLabel"));
         replayInput.setAttribute("aria-label", t("replayInputLabel"));
         replayInput.placeholder = t("replayPlaceholder");
