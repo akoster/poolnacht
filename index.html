@@ -160,15 +160,20 @@
     .fold-panel > summary {
       padding: 11px 14px;
       color: #dce7f1;
-      cursor: pointer;
       font-size: 12px;
       font-weight: 700;
       letter-spacing: .04em;
       list-style-position: inside;
     }
 
+    .fold-panel > summary { cursor: pointer; }
     .fold-panel[open] > summary { border-bottom: 1px solid rgba(220, 235, 248, .1); }
-    .status-fold .turn-banner { margin: 10px; }
+    .status-fold .turn-banner {
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
     .moves-fold { margin: 20px 0 0; }
     .move-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 9px 14px 0; }
     .move-column { min-width: 0; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; }
@@ -436,8 +441,8 @@
       </div>
       <div class="masthead-actions">
         <button class="restart" id="restart" type="button">↻ &nbsp;Nieuw spel</button>
-        <button class="example-game" id="example-game" type="button">▶ Voorbeeldspel</button>
-        <div class="replay-entry">
+        <button class="example-game analysis-only" id="example-game" type="button" hidden>▶ Voorbeeldspel</button>
+        <div class="replay-entry analysis-only" hidden>
           <input class="replay-input" id="replay-input" type="text" autocomplete="off" spellcheck="false"
                  aria-label="Zetten om na te spelen" placeholder="Zwart eerst: D1-D2 B4-B3 B1-B2...">
           <button class="replay-start" id="replay-start" type="button">Naspelen</button>
@@ -455,8 +460,7 @@
 
     <div class="layout">
       <section class="game-panel" id="game-panel" aria-label="Speelbord">
-        <details class="fold-panel status-fold" open>
-          <summary id="status-summary">Spelstatus</summary>
+        <div class="fold-panel status-fold">
           <div class="turn-banner" id="turn-banner" aria-live="polite">
             <div class="turn-icon" id="turn-icon" aria-hidden="true">♟</div>
             <div class="turn-copy">
@@ -464,8 +468,8 @@
               <p class="turn-hint" id="turn-hint">Kies een reiziger om te verplaatsen.</p>
             </div>
           </div>
-        </details>
-        <p class="search-depth" id="search-depth">Nog geen AI-zoekdiepte beschikbaar.</p>
+        </div>
+        <p class="search-depth analysis-only" id="search-depth" hidden>Nog geen AI-zoekdiepte beschikbaar.</p>
 
         <div class="board-wrap">
           <div class="board" id="board" role="group" aria-label="Poolnacht speelbord, vijf bij vijf kruispunten">
@@ -474,7 +478,7 @@
           </div>
         </div>
 
-        <details class="fold-panel moves-fold" id="moves-panel" open>
+        <details class="fold-panel moves-fold analysis-only" id="moves-panel" open hidden>
           <summary id="moves-summary">Partijzetten</summary>
           <div class="move-columns">
             <div class="move-column" id="black-moves-heading">Zwart · reizigers</div>
@@ -487,7 +491,7 @@
 
       <aside class="side-panel">
         <h2 id="instructions-heading">Hoe speel je?</h2>
-        <p id="instructions-intro">Jij speelt altijd met <strong>zwart</strong>; de computer bestuurt zeven witte ijsberen, die starten op A5 t/m E5, B4 en D4. Klik op een reiziger en daarna op een gemarkeerd kruispunt.</p>
+        <p id="instructions-intro">Jij speelt altijd met <strong>zwart</strong>; de computer bestuurt vijf witte ijsberen, die starten op A5, B5, D5, E5 en C4. Klik op een reiziger en daarna op een gemarkeerd kruispunt.</p>
         <p class="rule" id="instructions-moves"><strong>Jouw zetten</strong> — Verplaats één van je reizigers langs een lijn naar een leeg kruispunt. Je mag ook over een aangrenzende ijsbeer naar een leeg kruispunt erachter springen. De ijsbeer blijft op het bord.</p>
         <p class="rule" id="instructions-capture"><strong>Pas op</strong> — Na een zet van de computer wordt een reiziger gevangen als hij horizontaal of verticaal tussen twee ijsberen staat. Diagonale insluiting telt niet. Zodra één reiziger gevangen is, verlies je direct.</p>
         <p class="rule" id="instructions-goal"><strong>Doel</strong> — Breng minstens één reiziger naar rij 5 om te winnen. Je wint ook als de ijsberen geen geldige zet meer hebben. Je verliest als één reiziger gevangen is of geen van je reizigers nog kan bewegen.</p>
@@ -518,6 +522,7 @@
       const TRAVELER = 1;
       const BEAR = 2;
       let language = "nl";
+      const analysisMode = new URLSearchParams(window.location.search).get("analysis") === "true";
       const translations = {
         nl: {
           pageTitle: "Poolnacht — het poolspel",
@@ -538,13 +543,12 @@
           replayStatus: (current, total, paused) =>
             `Zet ${current} van ${total} · ${paused ? "gepauzeerd" : "automatisch afspelen"}`,
           gamePanelLabel: "Speelbord",
-          statusSummary: "Spelstatus",
           movesSummary: "Partijzetten",
           blackMovesHeading: "Zwart · reizigers",
           whiteMovesHeading: "Wit · ijsberen",
           emptyMoves: "Nog geen zetten.",
           instructionsHeading: "Hoe speel je?",
-          instructionsIntro: "Jij speelt altijd met <strong>zwart</strong>; de computer bestuurt zeven witte ijsberen, die starten op A5 t/m E5, B4 en D4. Klik op een reiziger en daarna op een gemarkeerd kruispunt.",
+          instructionsIntro: "Jij speelt altijd met <strong>zwart</strong>; de computer bestuurt vijf witte ijsberen, die starten op A5, B5, D5, E5 en C4. Klik op een reiziger en daarna op een gemarkeerd kruispunt.",
           instructionsMoves: "<strong>Jouw zetten</strong> — Verplaats één van je reizigers langs een lijn naar een leeg kruispunt. Je mag ook over een aangrenzende ijsbeer naar een leeg kruispunt erachter springen. De ijsbeer blijft op het bord.",
           instructionsCapture: "<strong>Pas op</strong> — Na een zet van de computer wordt een reiziger gevangen als hij horizontaal of verticaal tussen twee ijsberen staat. Diagonale insluiting telt niet. Zodra één reiziger gevangen is, verlies je direct.",
           instructionsGoal: "<strong>Doel</strong> — Breng minstens één reiziger naar rij 5 om te winnen. Je wint ook als de ijsberen geen geldige zet meer hebben. Je verliest als één reiziger gevangen is of geen van je reizigers nog kan bewegen.",
@@ -610,13 +614,12 @@
           replayStatus: (current, total, paused) =>
             `Move ${current} of ${total} · ${paused ? "paused" : "playing automatically"}`,
           gamePanelLabel: "Game board",
-          statusSummary: "Game status",
           movesSummary: "Game moves",
           blackMovesHeading: "Black · travelers",
           whiteMovesHeading: "White · polar bears",
           emptyMoves: "No moves yet.",
           instructionsHeading: "How to play",
-          instructionsIntro: "You always play as <strong>black</strong>; the computer controls seven white polar bears, starting on A5–E5, B4, and D4. Click a traveler, then a highlighted intersection.",
+          instructionsIntro: "You always play as <strong>black</strong>; the computer controls five white polar bears, starting on A5, B5, D5, E5, and C4. Click a traveler, then a highlighted intersection.",
           instructionsMoves: "<strong>Your moves</strong> — Move one of your travelers along a line to an empty intersection. You may also jump over an adjacent polar bear to the empty intersection beyond it. The bear stays on the board.",
           instructionsCapture: "<strong>Watch out</strong> — After the computer moves, a traveler is captured if it is flanked horizontally or vertically by two polar bears. Diagonal captures do not count. Black loses immediately if either traveler is captured.",
           instructionsGoal: "<strong>Goal</strong> — Get at least one traveler to row 5 to win. You also win if the polar bears have no legal moves. You lose if a traveler is captured or neither traveler can move.",
@@ -688,6 +691,9 @@
       const playbackPosition = document.getElementById("playback-position");
       const moveHistoryElement = document.getElementById("move-history");
       const languageToggleButton = document.getElementById("language-toggle");
+      for (const element of document.querySelectorAll(".analysis-only")) {
+        element.hidden = !analysisMode;
+      }
 
       let pieces;
       let turn;
@@ -861,9 +867,8 @@
         return new Map([
           [key(1, 4), { side: "traveler", icon: "horse" }],
           [key(3, 4), { side: "traveler", icon: "knight" }],
-          [key(0, 0), "bear"], [key(1, 0), "bear"], [key(2, 0), "bear"],
-          [key(3, 0), "bear"], [key(4, 0), "bear"],
-          [key(1, 1), "bear"], [key(3, 1), "bear"]
+          [key(0, 0), "bear"], [key(1, 0), "bear"], [key(3, 0), "bear"],
+          [key(4, 0), "bear"], [key(2, 1), "bear"]
         ]);
       }
 
@@ -1549,7 +1554,6 @@
           "replay-previous": "replayPrevious",
           "replay-next": "replayNext",
           "game-panel": "gamePanelLabel",
-          "status-summary": "statusSummary",
           "moves-summary": "movesSummary",
           "black-moves-heading": "blackMovesHeading",
           "white-moves-heading": "whiteMovesHeading",
