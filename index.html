@@ -87,7 +87,7 @@
       justify-content: flex-end;
     }
 
-    .restart, .example-game {
+    .restart, .example-game, .replay-start, .playback-button {
       padding: 10px 15px;
       border: 1px solid rgba(219, 232, 243, .19);
       border-radius: 10px;
@@ -97,7 +97,30 @@
       transition: background .2s, border-color .2s;
     }
 
-    .restart:hover, .example-game:hover { border-color: rgba(189, 232, 237, .5); background: rgba(189, 232, 237, .08); }
+    .restart:hover, .example-game:hover, .replay-start:hover, .playback-button:hover:not(:disabled) {
+      border-color: rgba(189, 232, 237, .5);
+      background: rgba(189, 232, 237, .08);
+    }
+
+    .replay-entry, .playback-controls { display: flex; align-items: center; gap: 7px; }
+    .replay-input {
+      width: clamp(190px, 24vw, 290px);
+      min-width: 0;
+      padding: 10px 11px;
+      border: 1px solid rgba(219, 232, 243, .19);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .045);
+      color: #eef4fa;
+      font: inherit;
+      font-size: 12px;
+    }
+    .replay-input:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+    .playback-controls { flex-basis: 100%; justify-content: flex-end; }
+    .replay-message { flex-basis: 100%; margin: 0; color: #ffc0b2; font-size: 12px; text-align: right; }
+    .playback-button { padding: 8px 11px; font-size: 12px; }
+    .playback-button:disabled { opacity: .45; cursor: not-allowed; }
+    .playback-position { color: var(--muted); font-size: 12px; }
+    [hidden] { display: none !important; }
 
     .layout {
       display: grid;
@@ -114,6 +137,42 @@
     }
 
     .game-panel { padding: 22px; }
+
+    .fold-panel {
+      margin-bottom: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(220, 235, 248, .11);
+      border-radius: 13px;
+      background: rgba(8, 18, 30, .2);
+    }
+
+    .fold-panel > summary {
+      padding: 11px 14px;
+      color: #dce7f1;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      list-style-position: inside;
+    }
+
+    .fold-panel[open] > summary { border-bottom: 1px solid rgba(220, 235, 248, .1); }
+    .status-fold .turn-banner { margin: 10px; }
+    .moves-fold { margin: 20px 0 0; }
+    .move-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 9px 14px 0; }
+    .move-column { min-width: 0; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .move-history {
+      max-height: 190px;
+      overflow: auto;
+      margin: 0;
+      padding: 8px 14px 13px;
+      color: #cbd8e4;
+      font: 12px/1.8 ui-monospace, SFMono-Regular, Consolas, monospace;
+      white-space: pre;
+      tab-size: 14;
+    }
+    .move-history .current { border-radius: 4px; background: rgba(242, 200, 121, .2); color: #ffe2a6; outline: 1px solid rgba(242, 200, 121, .32); }
+    .move-empty { color: #8297aa; font-family: inherit; }
 
     .turn-banner {
       display: flex;
@@ -150,6 +209,7 @@
     .turn-copy { min-width: 0; }
     .turn-title { margin: 0; font-size: 14px; font-weight: 700; }
     .turn-hint { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .search-depth { margin: -4px 5px 12px; color: #8297aa; font-size: 11px; }
 
     .board-wrap {
       width: min(100%, 550px);
@@ -324,6 +384,7 @@
     @media (max-width: 760px) {
       .page { padding: 24px 16px 34px; }
       .masthead { margin-bottom: 20px; }
+      .masthead-actions { justify-content: flex-start; }
       .layout { grid-template-columns: 1fr; gap: 14px; }
       .game-panel { padding: 15px; }
       .side-panel { padding: 18px; }
@@ -340,6 +401,11 @@
       .brand-mark { width: 40px; height: 40px; }
       .masthead-actions { gap: 6px; }
       .restart, .example-game { padding: 9px 10px; font-size: 11px; }
+      .replay-entry { flex: 1 1 100%; }
+      .replay-input { flex: 1; width: auto; }
+      .playback-controls { justify-content: flex-start; flex-wrap: wrap; }
+      .replay-message { text-align: left; }
+      .replay-start, .playback-button { padding: 9px 10px; font-size: 11px; }
       .game-panel { padding: 11px; }
       .turn-banner { padding: 9px 11px; }
       .turn-hint { font-size: 11px; }
@@ -357,20 +423,36 @@
         </div>
       </div>
       <div class="masthead-actions">
-        <button class="example-game" id="example-game" type="button">▶ Voorbeeldspel</button>
         <button class="restart" id="restart" type="button">↻ &nbsp;Nieuw spel</button>
+        <button class="example-game" id="example-game" type="button">▶ Voorbeeldspel</button>
+        <div class="replay-entry">
+          <input class="replay-input" id="replay-input" type="text" autocomplete="off" spellcheck="false"
+                 aria-label="Zetten om na te spelen" placeholder="Zwart eerst: D1-D2 B4-B3 B1-B2...">
+          <button class="replay-start" id="replay-start" type="button">Naspelen</button>
+        </div>
+        <p class="replay-message" id="replay-message" role="status" hidden></p>
+        <div class="playback-controls" id="playback-controls" hidden>
+          <button class="playback-button" id="replay-previous" type="button">← Zet terug</button>
+          <button class="playback-button" id="replay-toggle" type="button">Ⅱ Pauzeren</button>
+          <button class="playback-button" id="replay-next" type="button">Zet vooruit →</button>
+          <span class="playback-position" id="playback-position"></span>
+        </div>
       </div>
     </header>
 
     <div class="layout">
       <section class="game-panel" aria-label="Speelbord">
-        <div class="turn-banner" id="turn-banner" aria-live="polite">
-          <div class="turn-icon" id="turn-icon" aria-hidden="true">♟</div>
-          <div class="turn-copy">
-            <p class="turn-title" id="turn-title">Zwart is aan zet</p>
-            <p class="turn-hint" id="turn-hint">Kies een reiziger om te verplaatsen.</p>
+        <details class="fold-panel status-fold" open>
+          <summary>Spelstatus</summary>
+          <div class="turn-banner" id="turn-banner" aria-live="polite">
+            <div class="turn-icon" id="turn-icon" aria-hidden="true">♟</div>
+            <div class="turn-copy">
+              <p class="turn-title" id="turn-title">Zwart is aan zet</p>
+              <p class="turn-hint" id="turn-hint">Kies een reiziger om te verplaatsen.</p>
+            </div>
           </div>
-        </div>
+        </details>
+        <p class="search-depth" id="search-depth">Nog geen AI-zoekdiepte beschikbaar.</p>
 
         <div class="board-wrap">
           <div class="board" id="board" role="group" aria-label="Poolnacht speelbord, vijf bij vijf kruispunten">
@@ -379,14 +461,23 @@
           </div>
         </div>
 
+        <details class="fold-panel moves-fold" id="moves-panel" open>
+          <summary>Partijzetten</summary>
+          <div class="move-columns">
+            <div class="move-column">Zwart · reizigers</div>
+            <div class="move-column">Wit · ijsberen</div>
+          </div>
+          <pre class="move-history" id="move-history"><span class="move-empty">Nog geen zetten.</span></pre>
+        </details>
+
       </section>
 
       <aside class="side-panel">
         <h2>Hoe speel je?</h2>
-        <p>Jij speelt altijd met <strong>zwart</strong>; de computer bestuurt de acht witte ijsberen, die starten op A5 t/m E5 en B4 t/m D4. Klik op een reiziger en daarna op een gemarkeerd kruispunt.</p>
-        <p class="rule"><strong>Lopen</strong> — Reizigers bewegen één stap in elke richting. IJsberen bewegen één stap zijwaarts of naar beneden. Reizigers mogen over een aangrenzende ijsbeer springen naar een leeg punt erachter; de overgesprongen ijsbeer wordt geslagen en verwijderd.</p>
-        <p class="rule"><strong>Insluiten</strong> — Flankeer een reiziger horizontaal, verticaal of diagonaal met twee ijsberen. Die reiziger wordt gevangen en van het bord gehaald.</p>
-        <p class="rule"><strong>Win</strong> — Zwart wint zodra één van de zwarte stukken de overkant (rij 5) bereikt of de ijsberen niet kunnen zetten. Wit wint als beide reizigers gevangen zijn of geen van beiden nog kan bewegen.</p>
+        <p>Jij speelt altijd met <strong>zwart</strong>; de computer bestuurt zeven witte ijsberen, die starten op A5 t/m E5, B4 en D4. Klik op een reiziger en daarna op een gemarkeerd kruispunt.</p>
+        <p class="rule"><strong>Jouw zetten</strong> — Verplaats één van je reizigers langs een lijn naar een leeg kruispunt. Je mag ook over een aangrenzende ijsbeer naar een leeg kruispunt erachter springen. De ijsbeer blijft op het bord.</p>
+        <p class="rule"><strong>Pas op</strong> — Na een zet van de computer wordt een reiziger gevangen als hij horizontaal of verticaal tussen twee ijsberen staat. Diagonale insluiting telt niet. Zodra één reiziger gevangen is, verlies je direct.</p>
+        <p class="rule"><strong>Doel</strong> — Breng minstens één reiziger naar rij 5 om te winnen. Je wint ook als de ijsberen geen geldige zet meer hebben. Je verliest als één reiziger gevangen is of geen van je reizigers nog kan bewegen.</p>
         <div class="legend">
           <div class="legend-item"><span class="legend-dot black" aria-hidden="true">♞</span>Paard en ridder · zwart</div>
           <div class="legend-item"><span class="legend-dot white" aria-hidden="true">🐻‍❄️</span>IJsbeer · wit</div>
@@ -409,9 +500,8 @@
       const BEAR_DIRECTIONS = [
         [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]
       ];
-      const AXES = [[1, 0], [0, 1], [1, 1], [-1, 1]];
-      const SEARCH_TIME_LIMIT_MS = 2000;
-      const CAPTURED_TRAVELER_BONUS = 50000;
+      const AXES = [[1, 0], [0, 1]];
+      const SEARCH_TIME_LIMIT_MS = 2500;
       const TRAVELER = 1;
       const BEAR = 2;
       const pointsElement = document.getElementById("points");
@@ -420,7 +510,17 @@
       const turnIcon = document.getElementById("turn-icon");
       const turnTitle = document.getElementById("turn-title");
       const turnHint = document.getElementById("turn-hint");
+      const searchDepthElement = document.getElementById("search-depth");
       const exampleGameButton = document.getElementById("example-game");
+      const replayInput = document.getElementById("replay-input");
+      const replayStartButton = document.getElementById("replay-start");
+      const replayMessage = document.getElementById("replay-message");
+      const playbackControls = document.getElementById("playback-controls");
+      const replayPreviousButton = document.getElementById("replay-previous");
+      const replayToggleButton = document.getElementById("replay-toggle");
+      const replayNextButton = document.getElementById("replay-next");
+      const playbackPosition = document.getElementById("playback-position");
+      const moveHistoryElement = document.getElementById("move-history");
 
       let pieces;
       let turn;
@@ -437,6 +537,13 @@
       let statusUpdateId = 0;
       let exampleButtonUpdateId = 0;
       let pendingAiMoveTimer = null;
+      let moveHistory = [];
+      let currentPly = 0;
+      let replaySnapshots = [];
+      let replayMode = false;
+      let playbackTimer = null;
+      let activeSearchDepth = null;
+      let lastSearchDepth = null;
 
       function setExampleButtonLabel(label) {
         const updateId = ++exampleButtonUpdateId;
@@ -580,16 +687,26 @@
         }
       }
 
-      function reset() {
-        if (pendingAiMoveTimer !== null) clearTimeout(pendingAiMoveTimer);
-        pendingAiMoveTimer = null;
-        pieces = new Map([
+      function createInitialPieces() {
+        return new Map([
           [key(1, 4), { side: "traveler", icon: "horse" }],
           [key(3, 4), { side: "traveler", icon: "knight" }],
           [key(0, 0), "bear"], [key(1, 0), "bear"], [key(2, 0), "bear"],
           [key(3, 0), "bear"], [key(4, 0), "bear"],
-          [key(1, 1), "bear"], [key(2, 1), "bear"], [key(3, 1), "bear"]
+          [key(1, 1), "bear"], [key(3, 1), "bear"]
         ]);
+      }
+
+      function stopPlayback() {
+        if (playbackTimer !== null) clearInterval(playbackTimer);
+        playbackTimer = null;
+      }
+
+      function reset() {
+        if (pendingAiMoveTimer !== null) clearTimeout(pendingAiMoveTimer);
+        pendingAiMoveTimer = null;
+        stopPlayback();
+        pieces = createInitialPieces();
         turn = "traveler";
         selected = null;
         legalMoves = [];
@@ -598,6 +715,17 @@
         endMessage = "";
         aiThinking = false;
         exampleGame = false;
+        replayMode = false;
+        replaySnapshots = [];
+        moveHistory = [];
+        currentPly = 0;
+        activeSearchDepth = null;
+        lastSearchDepth = null;
+        replayInput.disabled = false;
+        replayStartButton.disabled = false;
+        replayMessage.textContent = "";
+        replayMessage.hidden = true;
+        playbackControls.hidden = true;
         setExampleButtonLabel("▶ Voorbeeldspel");
         gameId++;
         render();
@@ -633,9 +761,9 @@
         return false;
       }
 
-      function createSearchState() {
+      function createSearchState(pieceSet = pieces) {
         const state = Array(SIZE * SIZE).fill(0);
-        for (const [position, piece] of pieces) {
+        for (const [position, piece] of pieceSet) {
           const [x, y] = position.split(",").map(Number);
           state[y * SIZE + x] = sideOf(piece) === "bear" ? BEAR : TRAVELER;
         }
@@ -661,7 +789,7 @@
               const jy = ny + dy;
               if (!isPlayable(jx, jy)) continue;
               const landing = jy * SIZE + jx;
-              if (state[landing] === 0) moves.push({ from, to: landing, capture: adjacent });
+              if (state[landing] === 0) moves.push({ from, to: landing });
             }
           }
         }
@@ -672,9 +800,6 @@
         const next = state.slice();
         next[move.from] = 0;
         next[move.to] = side;
-        if (side === TRAVELER && move.capture !== undefined) {
-          next[move.capture] = 0;
-        }
         if (side !== BEAR) return next;
 
         for (let position = 0; position < next.length; position++) {
@@ -705,10 +830,202 @@
             if (Math.floor(position / SIZE) === 0) return "traveler";
           }
         }
-        if (!travelerCount) return "bear";
+        if (travelerCount < 2) return "bear";
         if (!searchMoves(state, TRAVELER).length) return "bear";
         if (!searchMoves(state, BEAR).length) return "traveler";
         return null;
+      }
+
+      function outcomeMessage(state, gameWinner) {
+        if (gameWinner === "traveler") {
+          return state.some((piece, position) => piece === TRAVELER && Math.floor(position / SIZE) === 0)
+            ? "Een reiziger bereikt de overkant."
+            : "De ijsberen kunnen niet meer zetten.";
+        }
+        if (state.filter(piece => piece === TRAVELER).length < 2) {
+          return "Een reiziger is gevangen.";
+        }
+        return "Geen reiziger kan nog bewegen.";
+      }
+
+      function parseReplay(text) {
+        const tokens = [...text.matchAll(/([A-E][1-5])\s*-\s*([A-E][1-5])(\+)?/gi)];
+        if (!tokens.length) return { error: "Geen zetten gevonden. Gebruik bijvoorbeeld B1 - B2, A5 - A4." };
+
+        let state = createSearchState(createInitialPieces());
+        let visualPieces = createInitialPieces();
+        let side = TRAVELER;
+        const moves = [];
+        const snapshots = [{
+          pieces: new Map(visualPieces),
+          turn: "traveler",
+          winner: null,
+          endMessage: ""
+        }];
+
+        for (let index = 0; index < tokens.length; index++) {
+          const [, fromText, toText, captureMark] = tokens[index];
+          const fromX = LETTERS.indexOf(fromText[0].toUpperCase());
+          const fromY = SIZE - Number(fromText[1]);
+          const toX = LETTERS.indexOf(toText[0].toUpperCase());
+          const toY = SIZE - Number(toText[1]);
+          const from = fromY * SIZE + fromX;
+          const to = toY * SIZE + toX;
+          if (searchWinner(state)) {
+            return { error: `Zet ${index + 1} staat na het einde van de partij.` };
+          }
+
+          const move = searchMoves(state, side).find(candidate =>
+            candidate.from === from && candidate.to === to
+          );
+          if (!move) {
+            const sideName = side === TRAVELER ? "zwart" : "wit";
+            return { error: `Zet ${index + 1} (${fromText} - ${toText}) is geen geldige zet voor ${sideName}.` };
+          }
+
+          const nextState = applySearchMove(state, side, move);
+          const capturedPositions = [];
+          if (side === BEAR) {
+            for (let position = 0; position < state.length; position++) {
+              if (state[position] === TRAVELER && nextState[position] !== TRAVELER) {
+                capturedPositions.push(key(position % SIZE, Math.floor(position / SIZE)));
+              }
+            }
+          }
+          if (captureMark && !capturedPositions.length) {
+            return { error: `Zet ${index + 1} heeft geen vangst, maar eindigt op +.` };
+          }
+
+          const fromPosition = key(fromX, fromY);
+          const toPosition = key(toX, toY);
+          const movingPiece = visualPieces.get(fromPosition);
+          visualPieces.delete(fromPosition);
+          visualPieces.set(toPosition, movingPiece);
+          for (const capturedPosition of capturedPositions) visualPieces.delete(capturedPosition);
+
+          const gameWinner = searchWinner(nextState);
+          const nextSide = side === TRAVELER ? "bear" : "traveler";
+          const replayMove = {
+            side: side === TRAVELER ? "traveler" : "bear",
+            from: fromText.toUpperCase(),
+            to: toText.toUpperCase(),
+            jump: side === TRAVELER && Math.max(Math.abs(toX - fromX), Math.abs(toY - fromY)) === 2,
+            capture: capturedPositions.length > 0
+          };
+          moves.push(replayMove);
+          snapshots.push({
+            pieces: new Map(visualPieces),
+            turn: gameWinner || nextSide,
+            winner: gameWinner,
+            endMessage: gameWinner ? outcomeMessage(nextState, gameWinner) : ""
+          });
+          state = nextState;
+          side = side === TRAVELER ? BEAR : TRAVELER;
+
+          if (gameWinner && index < tokens.length - 1) {
+            return { error: `De partij is al afgelopen na zet ${index + 1}.` };
+          }
+        }
+
+        return { moves, snapshots };
+      }
+
+      function renderMoveHistory() {
+        moveHistoryElement.replaceChildren();
+        if (!moveHistory.length) {
+          const empty = document.createElement("span");
+          empty.className = "move-empty";
+          empty.textContent = "Nog geen zetten.";
+          moveHistoryElement.append(empty);
+          return;
+        }
+
+        for (let index = 0; index < moveHistory.length; index += 2) {
+          const blackMove = moveHistory[index];
+          const whiteMove = moveHistory[index + 1];
+          const blackText = document.createElement("span");
+          blackText.textContent = `${blackMove.from}-${blackMove.to}${blackMove.capture ? "+" : ""}`;
+          if (index === currentPly - 1) {
+            blackText.classList.add("current");
+            blackText.setAttribute("aria-current", "step");
+          }
+          moveHistoryElement.append(blackText, document.createTextNode("\t"));
+
+          if (whiteMove) {
+            const whiteText = document.createElement("span");
+            whiteText.textContent = `${whiteMove.from}-${whiteMove.to}${whiteMove.capture ? "+" : ""}`;
+            if (index + 1 === currentPly - 1) {
+              whiteText.classList.add("current");
+              whiteText.setAttribute("aria-current", "step");
+            }
+            moveHistoryElement.append(whiteText);
+          }
+          if (index + 2 < moveHistory.length) {
+            moveHistoryElement.append(document.createTextNode("\n"));
+          }
+        }
+      }
+
+      function updatePlaybackControls() {
+        playbackControls.hidden = !replayMode;
+        replayInput.disabled = replayMode;
+        replayStartButton.disabled = replayMode;
+        replayPreviousButton.disabled = currentPly === 0;
+        replayNextButton.disabled = currentPly >= moveHistory.length;
+        replayToggleButton.disabled = currentPly >= moveHistory.length;
+        replayToggleButton.textContent = playbackTimer === null ? "▶ Hervatten" : "Ⅱ Pauzeren";
+        playbackPosition.textContent = `Zet ${currentPly} / ${moveHistory.length}`;
+      }
+
+      function restoreReplayPly(ply) {
+        const snapshot = replaySnapshots[ply];
+        pieces = new Map(snapshot.pieces);
+        turn = snapshot.turn;
+        winner = snapshot.winner;
+        gameOver = Boolean(snapshot.winner);
+        endMessage = snapshot.endMessage;
+        selected = null;
+        legalMoves = [];
+        aiThinking = false;
+        currentPly = ply;
+        render();
+      }
+
+      function stepReplayForward() {
+        if (!replayMode || currentPly >= moveHistory.length) {
+          stopPlayback();
+          updatePlaybackControls();
+          return;
+        }
+        restoreReplayPly(currentPly + 1);
+        if (gameOver || currentPly >= moveHistory.length) stopPlayback();
+        updatePlaybackControls();
+      }
+
+      function startReplay() {
+        const replay = parseReplay(replayInput.value);
+        if (replay.error) {
+          replayMessage.textContent = replay.error;
+          replayMessage.hidden = false;
+          return;
+        }
+
+        reset();
+        replayMode = true;
+        moveHistory = replay.moves;
+        replaySnapshots = replay.snapshots;
+        currentPly = 0;
+        replayMessage.textContent = "";
+        replayMessage.hidden = true;
+        render();
+        resumeReplay();
+      }
+
+      function resumeReplay() {
+        if (!replayMode || gameOver || currentPly >= moveHistory.length || playbackTimer !== null) return;
+        playbackTimer = setInterval(stepReplayForward, 850);
+        updatePlaybackControls();
+        updateStatus();
       }
 
       function evaluateSearchState(state) {
@@ -726,14 +1043,14 @@
           }
         }
 
-        let score = (2 - travelerCount) * CAPTURED_TRAVELER_BONUS;
-        score -= travelerMoves.length * 500;
-        score += bearMoves.length * 300;
+        let score = 0;
+        score -= travelerMoves.length * 50;
+        score += bearMoves.length * 30;
         for (const bear of bears) {
           const bearRow = Math.floor(bear / SIZE);
           for (const traveler of travelers) {
             const travelerRow = Math.floor(traveler / SIZE);
-            if (bearRow > travelerRow) score -= (bearRow - travelerRow) * 200;
+            if (bearRow > travelerRow) score -= (bearRow - travelerRow) * 20;
           }
         }
         return score;
@@ -779,11 +1096,17 @@
         return best;
       }
 
-      function chooseBestMove(state, side) {
+      async function chooseBestMove(state, side, searchGameId) {
         const deadline = Date.now() + SEARCH_TIME_LIMIT_MS;
         const moves = searchMoves(state, side);
         let bestMove = moves[0] || null;
         for (let depth = 1; bestMove && Date.now() < deadline; depth++) {
+          if (searchGameId !== gameId) return null;
+          activeSearchDepth = depth;
+          updateSearchDepthDisplay();
+          await new Promise(resolve => setTimeout(resolve, 0));
+          if (searchGameId !== gameId) return null;
+          if (Date.now() >= deadline) break;
           searchAborted = false;
           let iterationBestMove = null;
           let iterationBestScore = side === BEAR ? -Infinity : Infinity;
@@ -813,29 +1136,38 @@
           }
           if (searchAborted || !iterationBestMove) break;
           bestMove = iterationBestMove;
+          lastSearchDepth = depth;
+          updateSearchDepthDisplay();
+        }
+        if (searchGameId === gameId) {
+          activeSearchDepth = null;
+          updateSearchDepthDisplay();
         }
         return bestMove;
       }
 
-      function chooseBearMove(state) {
-        return chooseBestMove(state, BEAR);
+      function chooseBearMove(state, searchGameId) {
+        return chooseBestMove(state, BEAR, searchGameId);
       }
 
-      function chooseTravelerMove(state) {
-        return chooseBestMove(state, TRAVELER);
+      function chooseTravelerMove(state, searchGameId) {
+        return chooseBestMove(state, TRAVELER, searchGameId);
       }
 
       function scheduleAutomatedMove() {
         aiThinking = true;
+        activeSearchDepth = 0;
+        lastSearchDepth = 0;
         const currentGame = gameId;
         render();
-        const executeMove = () => {
+        const executeMove = async () => {
           pendingAiMoveTimer = null;
           if (currentGame !== gameId || gameOver) return;
           const side = turn;
-          const move = side === "bear"
-            ? chooseBearMove(createSearchState())
-            : chooseTravelerMove(createSearchState());
+          const move = await (side === "bear"
+            ? chooseBearMove(createSearchState(), currentGame)
+            : chooseTravelerMove(createSearchState(), currentGame));
+          if (currentGame !== gameId || gameOver) return;
           if (!move) {
             aiThinking = false;
             finish(side === "bear" ? "traveler" : "bear", side === "bear"
@@ -899,6 +1231,13 @@
         const [fromX, fromY] = selected.split(",").map(Number);
         const movingPiece = pieces.get(selected);
         const movingSide = sideOf(movingPiece);
+        const moveRecord = {
+          side: movingSide,
+          from: coordinate(fromX, fromY),
+          to: coordinate(x, y),
+          jump: movingSide === "traveler" && Math.max(Math.abs(x - fromX), Math.abs(y - fromY)) === 2,
+          capture: false
+        };
         if (movingPiece === "bear" || (exampleGame && isTraveler(movingPiece))) {
           const fromPoint = pointsElement.children[fromY * SIZE + fromX];
           const token = fromPoint.querySelector(".piece");
@@ -910,9 +1249,8 @@
         }
         pieces.delete(selected);
         pieces.set(key(x, y), movingPiece);
-        if (movingSide === "traveler" && Math.max(Math.abs(x - fromX), Math.abs(y - fromY)) === 2) {
-          pieces.delete(key((fromX + x) / 2, (fromY + y) / 2));
-        }
+        moveHistory.push(moveRecord);
+        currentPly = moveHistory.length;
         selected = null;
         legalMoves = [];
 
@@ -932,8 +1270,9 @@
             if (isCapturedByMove(tx, ty, key(x, y))) captured.push(position);
           }
           for (const position of captured) pieces.delete(position);
-          if (![...pieces.values()].some(isTraveler)) {
-            finish("bear", "Beide reizigers zijn gevangen.");
+          if (captured.length) {
+            moveRecord.capture = true;
+            finish("bear", "Een reiziger is gevangen.");
             return;
           }
         }
@@ -977,6 +1316,7 @@
 
         const isTraveler = (winner || turn) === "traveler";
         const exampleInProgress = exampleGame && !gameOver;
+        const replayInProgress = replayMode && !gameOver;
         turnBanner.classList.toggle("finished", gameOver);
         turnIcon.replaceChildren();
         if (gameOver) {
@@ -990,11 +1330,15 @@
           ? `Spel afgelopen — ${isTraveler ? "zwart" : "wit"} heeft gewonnen!`
           : exampleInProgress
             ? (isTraveler ? "De reizigers denken na..." : "De ijsberen denken na...")
+            : replayInProgress
+              ? (playbackTimer === null ? "Naspelen gepauzeerd" : "Partij wordt nagespeeld")
             : (isTraveler ? "Zwart is aan zet" : "Wit is aan zet");
         const hint = gameOver
           ? endMessage
           : exampleInProgress
             ? "Automatisch voorbeeldspel."
+            : replayInProgress
+              ? `Zet ${currentPly} van ${moveHistory.length} · ${playbackTimer === null ? "gepauzeerd" : "automatisch afspelen"}`
           : aiThinking
             ? (turn === "bear" ? "De ijsberen denken na..." : "De reizigers denken na...")
           : selected && legalMoves.length
@@ -1012,6 +1356,22 @@
         setTimeout(applyStatus, 50);
       }
 
+      function updateSearchDepthDisplay() {
+        if (activeSearchDepth !== null) {
+          const activeDepth = activeSearchDepth
+            ? ` onderzoekt diepte ${activeSearchDepth}`
+            : " bereidt de zoekopdracht voor";
+          const completedDepth = lastSearchDepth === null ? 0 : lastSearchDepth;
+          searchDepthElement.textContent =
+            `AI${activeDepth}; maximaal afgerond: ${completedDepth} halve zetten.`;
+        } else if (lastSearchDepth === null) {
+          searchDepthElement.textContent = "Nog geen AI-zoekdiepte beschikbaar.";
+        } else {
+          searchDepthElement.textContent =
+            `Max. zoekdiepte vorige AI-zet: ${lastSearchDepth} halve zetten.`;
+        }
+      }
+
       function render() {
         for (const point of pointsElement.children) {
           const x = Number(point.dataset.x);
@@ -1021,7 +1381,7 @@
           const side = sideOf(piece);
           point.classList.toggle("selected", position === selected);
           point.classList.toggle("target", legalMoves.some(move => move.x === x && move.y === y));
-          point.disabled = gameOver || aiThinking || exampleGame || turn === "bear";
+          point.disabled = gameOver || aiThinking || exampleGame || replayMode || turn === "bear";
           point.setAttribute("aria-label", `${coordinate(x, y)}${side ? side === "bear" ? ", ijsbeer" : " " + (piece.icon === "horse" ? "zwart paard" : "zwarte ridder") : ", leeg kruispunt"}${position === selected ? ", geselecteerd" : ""}`);
           point.replaceChildren();
 
@@ -1060,6 +1420,9 @@
             point.append(token);
           }
         }
+        renderMoveHistory();
+        updatePlaybackControls();
+        updateSearchDepthDisplay();
         updateStatus();
         if (pendingMoveAnimation) {
           const animation = pendingMoveAnimation;
@@ -1086,6 +1449,28 @@
       initPoints();
       document.querySelector(".legend-dot.white").replaceChildren(createPolarBearIcon("legend"));
       document.getElementById("restart").addEventListener("click", reset);
+      replayStartButton.addEventListener("click", startReplay);
+      replayInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") startReplay();
+      });
+      replayPreviousButton.addEventListener("click", () => {
+        stopPlayback();
+        if (currentPly > 0) restoreReplayPly(currentPly - 1);
+        updatePlaybackControls();
+      });
+      replayToggleButton.addEventListener("click", () => {
+        if (playbackTimer !== null) {
+          stopPlayback();
+          updatePlaybackControls();
+          updateStatus();
+        } else {
+          resumeReplay();
+        }
+      });
+      replayNextButton.addEventListener("click", () => {
+        stopPlayback();
+        stepReplayForward();
+      });
       exampleGameButton.addEventListener("click", () => {
         if (exampleGame && !gameOver) {
           reset();
